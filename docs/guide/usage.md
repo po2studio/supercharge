@@ -14,7 +14,7 @@ Claude Code needs v2.1.283 or later, where auto mode is the starting permission 
    - **New work:** small things are done directly (no issue, no planning stop, but built in a builder subagent and reviewed on a different model); a ticket gets one issue and is built the same way; bigger work gets a feature doc plus one GitHub feature issue that lists the slices as a checklist. The doc reaches `main` on its own PR, which the agent merges without waiting for `merge`.
    - **Planned work** (an issue, a feature doc, "build feature 3, two at a time"): it hands it to `drive-feature` or `build-slice`.
    - **Drifted docs:** it runs `living-docs` in the session.
-3. **Do what each stop says.** Answer the questions (`go` accepts the defaults), check the plan if `plan` is in [`approve`](config.md#approve), and approve the PR into `main` with `go`. The agent merges it, and the docs are already current. (`merge` is in `approve` by default; without it the agent merges as soon as CI is green.) A feature ends the planning session: start its issue from Orca, or run `/drive-feature <its URL>`, in a fresh session.
+3. **Do what each stop says.** Answer the questions (`go` accepts the defaults), check the plan if `plan` is in [`approve`](config.md#approve), and approve the PR into `main` with `go`, using the [review pack](#review-packs) it comes with. The agent merges it, and the docs are already current. (`merge` is in `approve` by default; without it the agent merges as soon as CI is green.) A feature ends the planning session: start its issue from Orca, or run `/drive-feature <its URL>`, in a fresh session.
 
 ## Building a plan
 
@@ -31,6 +31,17 @@ Claude Code needs v2.1.283 or later, where auto mode is the starting permission 
 - **An older feature planned with sub-issues** still builds: its slices are issues labelled `slice` and `feature:NNNN`, each linking to its feature issue. Pick slices the feature doc marks as buildable together. When the last one merges, its stop tells you to start the feature issue, which does only the finish (docs, `living-docs`, status) and whose PR closes it.
 
 After a big change made outside the bundle, run `/living-docs` to bring the docs back in line.
+
+## Review packs
+
+At every `slice` and `merge` stop (not `spec` or `plan`: nothing is built yet) the agent has the review ready before it pings you, so you don't ask for it:
+
+- **Evidence.** A change with a UI: one screenshot per acceptance criterion, shown inline in the PR (uploaded with `gh --attach`, gh 2.99 or later; no image is committed). A change with no UI: the exact commands and their real output. A change with no runtime: how the diff meets the criteria, with nothing to try or log in to. A feature's final PR gets fresh evidence on the feature branch once every slice is merged. Without a GitHub remote, or with an older `gh`, the screenshots are files outside the repo and the stop lists their paths (with an old `gh` it also says to update).
+- **Where to try it,** the first that exists: this PR's preview deploy (the stop waits until it's live), a staging site the docs name, or the exact local commands, offline on the fakes with sample data. Nothing new is set up.
+- **Numbered test steps** written from the acceptance criteria.
+- **A login,** printed in the chat stop only, when the agent made the account itself: local sample data, or a preview or staging site it can sign up on. Otherwise the stop says to use your own account. A login never appears in a PR, issue, commit or doc.
+
+`living-docs` records a short "How to review" in `AGENTS.md` (the preview URL pattern or local run command, and how a test login is made, never the credentials) so later builders reuse it.
 
 ## Issues
 
