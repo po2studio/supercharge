@@ -10,7 +10,7 @@ Status: accepted
 
 - `build-slice` states the ADE rule once, by capability: in an ADE that manages worktrees and has its own skill, each builder's worktree is made through that skill as a child of the session's workspace, from the PR's target branch, without switching the human's view, and removed through the ADE only once merged, never the session's own. Elsewhere the harness's isolation applies, as before.
 - Orca's `orca-cli` is named once, as the example. No skill holds an ADE's commands, flags, executable names or detection steps; the ADE's skill does.
-- `drive-feature` and `supercharge` point to the rule in `build-slice`. Hand-offs say "start it from your ADE (such as Orca)".
+- `drive-feature` and `supercharge` point to the rule in `build-slice`. Hand-offs say "start it from your ADE".
 
 ## Alternatives
 
