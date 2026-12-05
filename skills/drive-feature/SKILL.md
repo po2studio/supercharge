@@ -32,9 +32,9 @@ When the finish starts, copy these steps as a checklist and tick each as you do 
 4. Open one PR from the feature branch into `main`, with the report as its description, `Closes #N` for the feature issue if there is one, and the checks only a human can do (real devices, real files) as a checklist. If `approve` includes `merge`, first make `build-slice`'s review pack yourself on the feature branch now that every slice is merged: evidence for the feature's acceptance criteria taken fresh (not copied from the slice PRs), screenshots attached to this PR (without a GitHub remote or with an old `gh`, as local files, as `build-slice` says), and the steps, where to try it (waiting for this PR's preview) and any login in the stop; then stop for the human's approval. Once they approve, check CI is green, merge it yourself, and clean up the branches and worktrees this run created, never the worktree your own session runs in or the branch checked out there. Otherwise merge it once CI passes.
 5. With the `brain` skill installed and its binary already cached, run its update step after the final PR merges into `main`, giving it the feature doc and the merged PRs so it edits, in place, the documents in its `update: true` sources that the feature made untrue, and add its report to yours.
 6. Hand back one report:
-  - the finish checklist, ticked, with why any step didn't run
-  - what shipped, with links
-  - the combined decision ledger
-  - anything flagged or parked
-  - what needs human review, most important first
-  - last, the stop: what the human does now, and what happens after. Once nothing is left, say to start a new session for the next request; the docs carry everything.
+   - the finish checklist, ticked, with why any step didn't run
+   - what shipped, with links
+   - the combined decision ledger
+   - anything flagged or parked
+   - what needs human review, most important first
+   - last, the stop: what the human does now, and what happens after. Once nothing is left, say to start a new session for the next request; the docs carry everything.

@@ -18,7 +18,7 @@ Claude Code needs v2.1.283 or later, where auto mode is the starting permission 
 
 ## Building a plan
 
-- **A whole feature:** start the feature issue from Orca, or run `/drive-feature <feature issue URL or docs/features/NNNN-*.md>`. It builds the slices the plan marks as buildable together in parallel and the rest in dependency order, ticks each slice on the feature issue as it merges into the feature branch, and the final PR closes the feature issue; its report shows the finish checklist (flows tested, docs checked, `living-docs`, the PR) ticked. Started again in a fresh session, it skips the slices already done. Add a limit in plain words to check as you go; it then stops after each batch on the feature branch, and `go` starts the next. `build only slice N` builds one slice: its PR says `Part of #N`, and that issue stays open until the final PR closes it.
+- **A whole feature:** start the feature issue from Orca, or run `/drive-feature <feature issue URL or docs/features/NNNN-*.md>`. It builds the slices the plan marks as buildable together in parallel and the rest in dependency order, ticks each slice on the feature issue as it merges into the feature branch, and the final PR closes the feature issue; its report shows the finish checklist ticked, so you can see each step ran. Started again in a fresh session, it skips the slices already done. Add a limit in plain words to check as you go; it then stops after each batch on the feature branch, and `go` starts the next. `build only slice N` builds one slice: its PR says `Part of #N`, and that issue stays open until the final PR closes it.
 
   ```
   /drive-feature docs/features/0003-csv-export.md build 3 slices, then stop
