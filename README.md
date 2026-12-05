@@ -44,7 +44,7 @@ That's the whole install: no plugin, settings or hooks, and nothing beyond `git`
 
 ## Use
 
-Start a fresh session for each request, then run `/supercharge` with an idea, a bug, a change or a feature. The first time in a project it sets up `AGENTS.md` and the docs and asks you to check them. After that it takes the lightest safe route:
+Start a fresh session for each request, then ask for an idea, a bug, a change or a feature. The first time in a project, run `/supercharge`: it sets up `AGENTS.md` and the docs and asks you to check them. After that it takes the lightest safe route:
 
 - **A small fix** is built and reviewed straight away.
 - **A ticket** gets one issue and is built the same way.

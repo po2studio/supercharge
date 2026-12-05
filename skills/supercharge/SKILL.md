@@ -1,6 +1,6 @@
 ---
 name: supercharge
-description: The entry point for any request in a project. An idea, a bug, a change or a feature. Sets the project up on first use, brainstorms when the direction is open, triages and plans new work, and hands planned work to drive-feature or build-slice.
+description: Start new work in a project. Use for any change requested in a project whose AGENTS.md has a `## Supercharge` block, or when the human runs /supercharge: an idea, a bug, a change or a feature. Sets the project up on first use, brainstorms when the direction is open, triages and plans new work, and hands planned work to drive-feature or build-slice.
 ---
 
 # supercharge
@@ -14,7 +14,7 @@ Only route and plan: don't write code.
 ## Route the request
 
 Read `AGENTS.md`, then say which route you chose:
-- **Not set up** (no `## Supercharge` config block in `AGENTS.md`): run `living-docs` yourself, drafting on its defaults so its questions and the docs it wrote go to the human in one stop. On `go`, go on with the request.
+- **Not set up** (no `## Supercharge` config block in `AGENTS.md`): if the human ran `/supercharge` (or asked to set the project up), run `living-docs` yourself, drafting on its defaults so its questions and the docs it wrote go to the human in one stop; on `go`, go on with the request. Otherwise set nothing up and leave the request to the session.
 - **Direction open, or the human asks to explore:** brainstorm with them until they settle the direction: options, tradeoffs, what you'd pick and why. Write nothing and create no issues before then. Then triage what they settled; "not now" writes nothing.
 - **New work:** triage and plan it, below.
 - **Planned work** (an issue, a feature doc, "build feature 3, two at a time"): hand it to `drive-feature` for a feature or a slice without an issue, `build-slice` for a ticket or a slice issue, with the human's words.
