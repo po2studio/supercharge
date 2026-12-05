@@ -1,4 +1,4 @@
-"""Tests for the `skills/brain/brain.json` rules in check.py: `python3 -m unittest scripts/test_check.py`."""
+"""Tests for the frontmatter and `skills/brain/brain.json` rules in check.py: `python3 -m unittest scripts/test_check.py`."""
 
 import copy
 import json
@@ -150,7 +150,7 @@ class FrontmatterIsPlainYaml(unittest.TestCase):
         self.assertIn("skills/build-slice/SKILL.md: description is a plain YAML value", out)
 
     def test_other_misparsed_plain_values_are_rejected_and_quoted_ones_pass(self):
-        for value in ("Builds #1", "Builds:", "*Builds", "[Builds] it", "- Builds"):
+        for value in ("Builds #1", "\"a\" b: \"c\"", "a:\tb", "Builds:", "*Builds", "[Builds] it", "- Builds"):
             skill = f"---\nname: build-slice\ndescription: {value}\n---\n"
             self.assertEqual(check_tree({"skills/build-slice/SKILL.md": skill})[0], 1, value)
         skill = '---\nname: build-slice\ndescription: "Use when: asked."\n---\n'
