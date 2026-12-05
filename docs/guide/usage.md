@@ -14,11 +14,11 @@ Claude Code needs v2.1.283 or later, where auto mode is the starting permission 
    - **New work:** small things are done directly (no issue, no planning stop, but built in a builder subagent and reviewed on a different model); a ticket gets one issue and is built the same way; bigger work gets a feature doc plus one GitHub feature issue that lists the slices as a checklist. The doc reaches `main` on its own PR, which the agent merges without waiting for `merge`.
    - **Planned work** (an issue, a feature doc, "build feature 3, two at a time"): it hands it to `drive-feature` or `build-slice`.
    - **Drifted docs:** it runs `living-docs` in the session.
-3. **Do what each stop says.** Answer the questions (`go` accepts the defaults), check the plan if `plan` is in [`approve`](config.md#approve), and approve the PR into `main` with `go`, using the [review pack](#review-packs) it comes with. The agent merges it, and the docs are already current. (`merge` is in `approve` by default; without it the agent merges as soon as CI is green.) A feature ends the planning session: start its issue from Orca, or run `/drive-feature <its URL>`, in a fresh session.
+3. **Do what each stop says.** Answer the questions (`go` accepts the defaults), check the plan if `plan` is in [`approve`](config.md#approve), and approve the PR into `main` with `go`, using the [review pack](#review-packs) it comes with. The agent merges it, and the docs are already current. (`merge` is in `approve` by default; without it the agent merges as soon as CI is green.) A feature ends the planning session: start its issue from your ADE, or run `/drive-feature <its URL>`, in a fresh session.
 
 ## Building a plan
 
-- **A whole feature:** start the feature issue from Orca, or run `/drive-feature <feature issue URL or docs/features/NNNN-*.md>`. It builds the slices the plan marks as buildable together in parallel and the rest in dependency order, ticks each slice on the feature issue as it merges into the feature branch, and the final PR closes the feature issue; its report shows the finish checklist ticked, so you can see each step ran. Started again in a fresh session, it skips the slices already done. Add a limit in plain words to check as you go; it then stops after each batch on the feature branch, and `go` starts the next. `build only slice N` builds one slice: its PR says `Part of #N`, and that issue stays open until the final PR closes it.
+- **A whole feature:** start the feature issue from your ADE, or run `/drive-feature <feature issue URL or docs/features/NNNN-*.md>`. It builds the slices the plan marks as buildable together in parallel and the rest in dependency order, ticks each slice on the feature issue as it merges into the feature branch, and the final PR closes the feature issue; its report shows the finish checklist ticked, so you can see each step ran. Started again in a fresh session, it skips the slices already done. Add a limit in plain words to check as you go; it then stops after each batch on the feature branch, and `go` starts the next. `build only slice N` builds one slice: its PR says `Part of #N`, and that issue stays open until the final PR closes it.
 
   ```
   /drive-feature docs/features/0003-csv-export.md build 3 slices, then stop
@@ -27,7 +27,7 @@ Claude Code needs v2.1.283 or later, where auto mode is the starting permission 
   /drive-feature <feature issue URL> build only slice 2
   ```
 
-- **One ticket per session**, for example several side by side: start its issue from Orca, or run `/build-slice <issue URL>`. A builder subagent builds it, a different model reviews it, and the session relays its stop. Each gets its own PR into `main` that closes its issue, merged on your `go` if `merge` is set.
+- **One ticket per session**, for example several side by side: start its issue from your ADE, or run `/build-slice <issue URL>`. A builder subagent builds it, a different model reviews it, and the session relays its stop. Each gets its own PR into `main` that closes its issue, merged on your `go` if `merge` is set.
 - **An older feature planned with sub-issues** still builds: its slices are issues labelled `slice` and `feature:NNNN`, each linking to its feature issue. Pick slices the feature doc marks as buildable together. When the last one merges, its stop tells you to start the feature issue, which does only the finish (docs, `living-docs`, status) and whose PR closes it.
 
 After a big change made outside the bundle, run `/living-docs` to bring the docs back in line.
@@ -45,7 +45,7 @@ At every `slice` and `merge` stop (not `spec` or `plan`: nothing is built yet) t
 
 ## Issues
 
-Every issue the bundle creates starts with the command that builds it, so you can start work from Orca's issue list. It reads for you first, then the builder:
+Every issue the bundle creates starts with the command that builds it, so you can start work from your ADE's issue list. It reads for you first, then the builder:
 
 - **A ticket:** why (the problem and who has it), what changes for them, acceptance criteria (what you can observe), how to check it, what's out of scope, and last what it touches. Titles state the outcome.
 - **A feature:** one issue, no sub-issues: the why, what changes, its slices as a checklist of outcome titles in build order, and a link to the feature doc, which holds each slice's criteria. `drive-feature` ticks a slice once it's merged into the feature branch, so the issue shows how far the feature is.

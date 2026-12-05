@@ -4,7 +4,7 @@ Supercharge is a skill bundle for [omp](https://github.com/can1357/oh-my-pi) and
 
 ## Users
 
-Developers and owners building software with strong LLM agents in omp or Claude Code, often starting work from an ADE's issue list (Orca). They settle business rules and approve; agents do the rest.
+Developers and owners building software with strong LLM agents in omp or Claude Code, often starting work from an ADE's issue list (such as Orca). They settle business rules and approve; agents do the rest.
 
 ## Core flows
 
