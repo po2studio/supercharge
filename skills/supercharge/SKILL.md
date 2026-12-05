@@ -1,6 +1,6 @@
 ---
 name: supercharge
-description: Start new work in a project. Use for any change requested in a project whose AGENTS.md has a `## Supercharge` block, or when the human runs /supercharge: an idea, a bug, a change or a feature. Sets the project up on first use, brainstorms when the direction is open, triages and plans new work, and hands planned work to drive-feature or build-slice.
+description: Start new work in a project. Use for any change requested in a project whose AGENTS.md has a `## Supercharge` block, or when the human runs /supercharge, for an idea, a bug, a change or a feature. Sets the project up on first use, brainstorms when the direction is open, triages and plans new work, and hands planned work to drive-feature or build-slice.
 ---
 
 # supercharge

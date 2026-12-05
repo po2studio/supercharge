@@ -1,4 +1,4 @@
-"""Tests for the `skills/brain/brain.json` rules in check.py: `python3 -m unittest scripts/test_check.py`."""
+"""Tests for the frontmatter and `skills/brain/brain.json` rules in check.py: `python3 -m unittest scripts/test_check.py`."""
 
 import copy
 import json
@@ -140,6 +140,26 @@ class BrainIsShortAndSimple(unittest.TestCase):
             self.assertIn(f"mentions {word}", out)
         # History keeps its words.
         self.assertEqual(check_tree({"docs/adr/0003-x.md": "# 3\n\nBRAIN.md\n"}), (0, "ok\n"))
+
+
+class FrontmatterIsPlainYaml(unittest.TestCase):
+    def test_a_description_with_a_colon_and_space_is_rejected(self):
+        skill = "---\nname: build-slice\ndescription: Builds. Use when: asked.\n---\n"
+        code, out = check_tree({"skills/build-slice/SKILL.md": skill})
+        self.assertEqual(code, 1)
+        self.assertIn("skills/build-slice/SKILL.md: description is a plain YAML value", out)
+
+    def test_other_misparsed_plain_values_are_rejected_and_quoted_ones_pass(self):
+        for value in ("Builds #1", "\"a\" b: \"c\"", "a:\tb", "Builds:", "*Builds", "[Builds] it", "- Builds"):
+            skill = f"---\nname: build-slice\ndescription: {value}\n---\n"
+            self.assertEqual(check_tree({"skills/build-slice/SKILL.md": skill})[0], 1, value)
+        skill = '---\nname: build-slice\ndescription: "Use when: asked."\n---\n'
+        self.assertEqual(check_tree({"skills/build-slice/SKILL.md": skill}), (0, "ok\n"))
+
+    def test_the_real_skills_pass(self):
+        root = CHECK.parent.parent
+        run = subprocess.run([sys.executable, str(CHECK)], capture_output=True, text=True, cwd=root)
+        self.assertEqual((run.returncode, run.stdout), (0, "ok\n"))
 
 
 if __name__ == "__main__":

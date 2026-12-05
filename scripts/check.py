@@ -17,6 +17,16 @@ for skill in sorted(root.glob("skills/*/SKILL.md")):
     fields = dict(
         line.split(":", 1) for line in match.group(1).splitlines() if ":" in line
     )
+    for key, value in fields.items():
+        value = value.strip()
+        if (
+            re.search(r"(:\s|\s#)", value)
+            or value.endswith(":")
+            or re.match(r"[\[\]{}>|*&!%@`#'\"]|[-?:]( |$)", value)
+        ) and not re.fullmatch(r"'(?:[^']|'')*'|\"(?:[^\"\\]|\\.)*\"", value):
+            errors.append(
+                f"{skill.relative_to(root)}: {key} is a plain YAML value that parses wrongly (': ', ' #', a trailing ':' or a leading indicator); reword it or quote it"
+            )
     name = fields.get("name", "").strip()
     if name != skill.parent.name:
         errors.append(f"{skill.relative_to(root)}: name '{name}' doesn't match its folder")
