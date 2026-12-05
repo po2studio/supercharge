@@ -9,11 +9,13 @@ Ship one slice so it's verifiably done and the docs still tell the truth.
 
 Build only this slice. Anything else you notice goes in the report. A one-issue feature's slice (its feature issue has no sub-issues) is built only when `drive-feature` runs you; otherwise say so, and stop.
 
+`docs/` here means the folder set by `docs` in `AGENTS.md` (default `docs`).
+
+## Starting a builder
+
 If you're the session, not a subagent, hand this slice to a fresh builder subagent, not a fork (in omp a `task` subagent; in Claude Code, model `sonnet`), with the issue URL, and run this skill there. Relay its questions and `proposed` ADRs to the human and the answers back, relay its stop, and on `go` merge and clean up as below.
 
 Before starting any builder, you or `drive-feature` check from your own checkout whether you're in an ADE that manages worktrees and has its own skill for them (Orca's `orca-cli` is one): ask the ADE's CLI, as that skill says, not the environment. A folder workspace with no Git checkout, a missing CLI or a failing check all mean outside, where nothing changes. In an ADE, make each builder's worktree through that skill, as a child of the session's workspace, so the ADE nests it under the session's; start its branch from the PR's target branch (the feature's branch, or `main` for a ticket); don't switch the human's view to it. Point the builder at the path the ADE returns, instead of `task` isolation or Claude Code's `isolation: "worktree"`, and remove the worktree through the ADE, never the session's own, once it's merged. The rest is for the builder; a subagent builds itself.
-
-`docs/` here means the folder set by `docs` in `AGENTS.md` (default `docs`).
 
 ## Done means
 
@@ -44,7 +46,7 @@ Use `AGENTS.md`'s "How to review" (preview URL pattern or local run command, how
 - Read `AGENTS.md` and the relevant docs first; given a slice issue, also the feature doc its feature issue links to. What's written is binding; if something looks wrong, flag it rather than working around it.
 - A slice is done when it's ticked on its feature issue; in a feature planned with sub-issues, when its issue is closed; with no tracker, when it's ticked off in the feature doc. If the slice depends on one that isn't done, stop and say which to build first.
 - Make technical decisions yourself and keep a decision ledger: what you decided, and what it costs if wrong. It goes in the PR description.
-- Ask about a business rule the docs and acceptance criteria don't settle only as far as `risk` says: `low`, when you can't go on without an answer; `medium`, where a wrong guess records wrong data or is hard to undo; `high`, any rule that isn't written down. Ask in one batch, each question with your default, and record any rule you don't ask about as an assumption in the ledger. Before anything that commits outside the codebase (a new service or vendor, cost, data leaving the system), write a `proposed` ADR and stop for the human to accept it; on `go`, set it `accepted`.
+- Ask about a business rule the docs and acceptance criteria don't settle as `supercharge`'s "Working with the human" says: only as far as `risk` says (`low`, when you can't go on; `medium`, where a wrong guess records wrong data or is hard to undo; `high`, any rule that isn't written down), in one batch, each question with your default. Record any rule you don't ask about as an assumption in the ledger. Anything that commits outside the codebase (a new service or vendor, cost, data leaving the system) gets a `proposed` ADR (`adr` skill), and you stop for the human to accept it.
 - Let risk set the rigour: higher risk gets more edge-case tests (unit tests, which stay) and a stricter review.
 - If CI exceeds `ci_budget`, open an issue to speed it up, unless one is already open.
 - Don't build compatibility for data, users or releases that don't exist yet.

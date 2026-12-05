@@ -25,7 +25,7 @@ If the config block lacks a key, ask for it in the request's batch of questions,
 ## Triage first
 
 A request may hold several unrelated changes; triage and plan each on its own. Choose the lightest route that's safe, and say which you chose:
-- **direct:** small, low-risk and obvious. No issue and no planning stop, nothing else skipped: `build-slice` builds it in a fresh subagent, not a fork (in omp a `task` subagent; in Claude Code, model `sonnet`; in an ADE, in the worktree `build-slice` has you create first), given the request and one to three acceptance criteria you write, with the same independent review and docs rule. Its PR into `main` waits for `go` if `approve` includes `merge`; on `go` merge per `build-slice`'s rule.
+- **direct:** small, low-risk and obvious. No issue and no planning stop, nothing else skipped: `build-slice` builds it, given the request and one to three acceptance criteria you write.
 - **ticket:** one slice. A single issue with acceptance criteria.
 - **feature:** anything bigger, or touching money, auth, deleting data, the data model, or a new external service.
 
@@ -60,9 +60,9 @@ Describe what and why; leave the how to the builder.
 
 ## Issues
 
-Create issues with `gh` (omp's `github` tool can't create them; in Claude Code, `gh` is the GitHub tool). Write a feature issue and a ticket from `docs/issue-template.md` if the project has one, else `issue-template.md` beside this skill. Whatever it says, the body starts with the command that builds it (edit the URL in once the issue exists), a ticket has acceptance criteria someone can observe, and a feature issue has the slice checklist and a link to its feature doc and copies no deliverables or criteria. Titles state the outcome, with no number or "Feature"/"slice" prefix.
-- **Feature:** one issue labelled `feature` and `ready-for-agent`, starting `/drive-feature <its URL>`, its slices a checklist of their outcome titles in build order. No sub-issues, no `slice` or `feature:NNNN` label.
-- **Ticket:** one issue labelled only `ready-for-agent`, starting `/build-slice <its URL>`.
+Create issues with `gh` (omp's `github` tool can't create them; in Claude Code, `gh` is the GitHub tool). Write a feature issue and a ticket from `docs/issue-template.md` if the project has one, else `issue-template.md` beside this skill. Whatever it says, the body starts with the command that builds it (`/drive-feature <its URL>` for a feature, `/build-slice <its URL>` for a ticket; edit the URL in once the issue exists), a ticket has acceptance criteria someone can observe, and a feature issue has the slice checklist and a link to its feature doc and copies no deliverables or criteria. Titles state the outcome, with no number or "Feature"/"slice" prefix.
+- **Feature:** one issue labelled `feature` and `ready-for-agent`. No sub-issues, no `slice` or `feature:NNNN` label.
+- **Ticket:** one issue labelled only `ready-for-agent`.
 
 With no issue tracker, list the slices as a checklist in the feature doc.
 
@@ -73,7 +73,7 @@ Once the plan is final (after `go` at any `spec` or `plan` stop), create the iss
 - Start from whatever exists. What they wrote is binding; fill only the gaps.
 - Ask about business rules the docs don't settle (what gets recorded, money, who can do what, what users see) only as far as `risk` says: `low`, when you can't go on without an answer; `medium`, where a wrong guess records wrong data or is hard to undo; `high`, any rule that isn't written down. Never guess silently: whatever you don't ask goes in the doc as an assumption.
 - With the `brain` skill installed and its binary already cached (never start its download), search before you ask each business question and cite what's settled instead of asking; run its update step after `go` and after a direct change or ticket merges into `main`.
-- Decide technical questions yourself and record them in the doc. Architecture, and anything that commits outside the codebase (a new service, cost, data leaving the system), goes in a `proposed` ADR, and accepting it is one of the questions in the batch: on `go`, set it `accepted`.
+- Decide technical questions yourself and record them in the doc. Architecture, and anything that commits outside the codebase (a new service, cost, data leaving the system), goes in a `proposed` ADR (`adr` skill), and accepting it is one of the questions in the batch.
 - Ask in one batch, each question with your default; replying `go` accepts them all. A brainstorm is the exception: a conversation, until the human settles the direction. If `approve` includes `spec` or `plan`, put the questions in that stop instead of stopping twice.
 - Read `approve` from `AGENTS.md` when you get there; the human may have changed it. If it includes `spec`, stop once the deliverables and acceptance criteria are written, before slicing. If it includes `plan`, stop once the slices are planned, before building. At a stop, say exactly what to do, what to check, and what happens after ("reply `go` and I'll …").
-- A ticket is built by `build-slice` in a subagent as for the direct route, given the issue URL. Pass its questions and `proposed` ADRs to the human, and the answers back; relay its stop, and on `go` merge per `build-slice`'s rule. A feature doesn't: once its doc is on `main`, end the session with a stop that gives each feature issue and says to start it from your ADE (or run `/drive-feature <its URL>`; with no tracker, `/drive-feature <its feature doc>`) in a fresh session.
+- A ticket is built by `build-slice`, given the issue URL, as for the direct route (`build-slice`, "Starting a builder"). A feature doesn't: once its doc is on `main`, end the session with a stop that gives each feature issue and says to start it from your ADE (or run `/drive-feature <its URL>`; with no tracker, `/drive-feature <its feature doc>`) in a fresh session.
