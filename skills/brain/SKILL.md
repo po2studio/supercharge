@@ -11,15 +11,15 @@ Sources: the project (its docs folder, `README.md`, `AGENTS.md`) and the `brain:
 
 ## First run
 
-No binary at `~/.cache/supercharge/brain/<version>/brain`? Say its size (your platform's `bytes` in `brain.json` beside this file; `uname -sm`), that no key is needed, and that a big folder's first index is slow. Wait for `go`. Then `gh release download <tag> --repo <repo> --pattern <asset> --dir <temp dir>`, check the sha256 against `brain.json` (mismatch: delete, say so, stop), make it executable and move it to the cache path.
+No binary at `~/.cache/supercharge/brain/<version>/brain`? Say its size (your platform's `bytes` in `brain.json` beside this file; `uname -sm`), that no key is needed and that a big folder's first index is slow. Wait for `go`. Then `gh release download <tag> --repo <repo> --pattern <asset> --dir <temp dir>`, check the sha256 against `brain.json` (mismatch: delete, say so, stop), make it executable and move it to the cache path.
 
 ## Answer
 
-Run `brain search "<question>"` yourself from the project's root (`--json` gives each hit's absolute `file`). Nothing answers? Rephrase up to three times, in other words or another language; still nothing, say so. Answer in at most 10 lines, each claim with its path and date. The newer of two disagreeing files wins; say so. A superseded ADR is history; an amended one comes with its amendments.
+Run `brain search "<question>"` from the project's root . Nothing answers? Rephrase up to three times, in other words or another language; still nothing, say so. Answer in at most 10 lines, each claim with its path and date. The newer of two disagreeing files wins. A superseded ADR is history.
 
 ## Before asking
 
-Binary cached? Search each question first, whatever its subject; the download is only for `/brain` or when the human asks for the brain. A document that settles it: cite it in the doc, ticket or brief, and don't ask or decide again. One that only informs sets your default.
+Binary cached? Before you ask, decide or record an assumption about anything the request and the top-level docs (`AGENTS.md`, PRODUCT, ARCHITECTURE) don't settle, search it, whatever the subject; the download is only for `/brain` or when the human asks. A document that settles it: cite it in the doc, ticket or brief; don't ask or decide again. One that only informs sets your default.
 
 ## Update step
 

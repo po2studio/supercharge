@@ -13,7 +13,7 @@ Only write docs: don't plan or build. It needs judgement, so run it in the sessi
 
 `AGENTS.md` stays at the repo root. The others live in the folder `docs` sets in the config block (default `docs/`, assumed below). When `docs` isn't set and `docs/` already has another job, such as a published docs site, offer another folder, such as `docs/supercharge`, as the default. Docs not where `docs` says move there, with their links fixed.
 
-- `AGENTS.md`: the entry point. How to run, test, lint and format; conventions that aren't obvious from the code; the `## Supercharge` config block; a short "How to review" for what a human can try (the preview URL pattern or the local run command with sample data, and how a test login is made, never the credentials); links to the docs below. No repo map, nothing the README or linked docs state. Keep it short.
+- `AGENTS.md`: the entry point. How to run, test, lint and format; conventions that aren't obvious from the code; the `## Supercharge` config block; a short "How to review" for what a human can try (the preview URL pattern or the local run command with sample data, and how a test login is made, never the credentials); links to the docs below. Beyond these, no repo map and nothing the README or linked docs state. Keep it short.
 - `CLAUDE.md`: only if the project has one, with a line `@AGENTS.md` instead of copied content (so Claude Code loads it).
 - `docs/BUSINESS.md`, optional: the business, who uses it and why, the domain rules that matter. Leave it out with no business context.
 - `docs/PRODUCT.md`: what the product does **today**, its users, core flows, domain rules. What users see, not the numbers and mechanics behind it.
@@ -29,7 +29,7 @@ Only write docs: don't plan or build. It needs judgement, so run it in the sessi
 - What the human wrote or approved is binding: refine the wording, not the meaning.
 - Check accepted ADRs against the code too. One that no longer holds is superseded by a new ADR, or flagged.
 - Check facts about outside services (model IDs, API versions, prices) against the service itself, not memory or search results.
-- Prefer short and accurate over complete.
+- Prefer short and accurate over complete. Describe what exists or was asked for, not what's missing.
 
 ## Config block (in AGENTS.md)
 
