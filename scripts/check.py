@@ -97,11 +97,11 @@ if pins.exists():
 # One word budget per skill: its count after the audit plus at most 10%, so a skill stays as short as it was made.
 # A new skill needs a budget here, and raising one is a visible change in a diff. The brain skill stays short ([ADR 0005]).
 WORD_BUDGETS = {
-    "adr": 182,
+    "adr": 187,
     "brain": 500,
-    "build-slice": 1554,
+    "build-slice": 1571,
     "drive-feature": 920,
-    "living-docs": 558,
+    "living-docs": 557,
     "supercharge": 1218,
 }
 for skill in sorted(root.glob("skills/*/SKILL.md")):

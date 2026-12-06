@@ -24,7 +24,7 @@ Only write docs: don't plan or build. It needs judgement, so run it in the sessi
 - Ask the human only what you can't find out: business context and rules, intent, architecture direction, third parties. Decide technical details yourself. Ask in one batch, each question with a suggested default.
 - A `shipped` feature doc is history: don't update it; PRODUCT, ARCHITECTURE and ADRs win where it disagrees.
 - What the human wrote or approved is binding: refine the wording, not the meaning.
-- Check accepted ADRs against the code too. One that no longer holds is superseded by a new ADR, or flagged.
+- Check accepted ADRs against the code. One that no longer holds is superseded by a new ADR, or flagged.
 - Prefer short and accurate over complete.
 
 ## Config block (in AGENTS.md)
