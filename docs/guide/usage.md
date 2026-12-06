@@ -14,7 +14,7 @@ Claude Code needs v2.1.283 or later, where auto mode is the starting permission 
    - **New work:** small things are done directly (no issue, no planning stop, but built in a builder subagent and reviewed on a different model); a ticket gets one issue and is built the same way; bigger work gets a feature doc plus one GitHub feature issue that lists the slices as a checklist. The doc reaches `main` on its own PR, which the agent merges without waiting for `merge`.
    - **Planned work** (an issue, a feature doc, "build feature 3, two at a time"): it hands it to `drive-feature` or `build-slice`.
    - **Drifted docs:** it runs `living-docs` in the session.
-3. **Do what each stop says.** Answer the questions (`go` accepts the defaults), check the plan if `plan` is in [`approve`](config.md#approve), and approve the PR into `main` with `go`, using the [review pack](#review-packs) it comes with. The agent merges it, and the docs are already current. (`merge` is in `approve` by default; without it the agent merges as soon as CI is green.) A feature ends the planning session: start its issue from your ADE, or run `/drive-feature <its URL>`, in a fresh session.
+3. **Do what each stop says.** Answer the questions (`go` accepts the defaults), check the plan if `plan` is in [`approve`](config.md#approve), and approve the PR into `main` with `go`, using the [review pack](#review-packs) it comes with. The agent merges it, and the docs are already current. (`merge` is in `approve` by default; without it the agent merges as soon as CI is green and the review has passed.) A feature ends the planning session: start its issue from your ADE, or run `/drive-feature <its URL>`, in a fresh session.
 
 ## Building a plan
 

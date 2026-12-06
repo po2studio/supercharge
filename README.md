@@ -57,8 +57,8 @@ Every stop tells you what to check and what to reply. You never merge anything y
 ```mermaid
 flowchart LR
     A["Your request"] --> B["Plan<br>questions,<br>your check"]
-    B --> C["Build<br>tests first,<br>run for real,<br>another model reviews"]
-    C --> D["PR<br>CI green"]
+    B --> C["Build<br>tests first,<br>run for real"]
+    C --> D["PR<br>CI green,<br>another model reviews"]
     D --> E["Your go"]
     E --> F["main"]
 ```

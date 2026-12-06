@@ -41,7 +41,7 @@ Everything runs on its own except the steps listed in `approve`. At each one the
 - **`[plan, merge]` (default):** you check what gets built and how it's cut before any code is written, then see the finished feature. It catches wrong guesses about the product early, which matters most with models that don't ask questions (see [run 4](../../runs/2026-10-14-receipt-scanner-cheap-models.md)).
 - **`[merge]`:** you only see the finished feature.
 - **`[slice, merge]`:** test as you go; use it when you want to see each step working on a real device or real data. To see every slice on its own, add "one at a time" to the command.
-- **`[]`:** no approvals; the agent merges into `main` as soon as CI passes.
+- **`[]`:** no approvals; the agent merges into `main` as soon as CI passes and the review has passed.
 
 Whatever `approve` says, planning a feature ends its session with a handoff: start the feature issue from your ADE, or run `/drive-feature <its URL>`, in a fresh session. You never merge anything yourself: approving is replying `go` in the session.
 
