@@ -41,7 +41,7 @@ At every `slice` and `merge` stop (not `spec` or `plan`: nothing is built yet) t
 - **Numbered test steps** written from the acceptance criteria.
 - **A login,** printed in the chat stop only, when the agent made the account itself: local sample data, or a preview or staging site it can sign up on. Otherwise the stop says to use your own account. A login never appears in a PR, issue, commit or doc.
 
-`living-docs` records a short "How to review" in `AGENTS.md` (the preview URL pattern or local run command, and how a test login is made, never the credentials) so later builders reuse it.
+`living-docs` records a short "How to review" in `AGENTS.md` (the preview URL pattern or local run command, and how a test login is made, never the credentials) so later builders reuse it. It keeps `AGENTS.md` free of a repo map and of anything the README, the manifest or the linked docs already say, since every session loads it.
 
 ## Issues
 
