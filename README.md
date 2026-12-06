@@ -21,8 +21,8 @@ agent   One ticket. One question (default in brackets):
 you     go
 
 agent   Built tests first, run in the browser, reviewed by a different model.
-        PR #42 into main, CI green. Screenshot in the PR; try it at the
-        preview, steps below. Reply go to merge.
+        PR #42 into main, CI green. Try it at the preview with the sample
+        data, steps below. Reply go to merge.
 
 you     go
 ```
