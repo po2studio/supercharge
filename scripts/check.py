@@ -94,11 +94,11 @@ if pins.exists():
                     f"skills/brain/SKILL.md: description says {stated.group(1)} MB, brain.json says {min(sizes) / 1e6:.0f} to {max(sizes) / 1e6:.0f} MB"
                 )
 
-# The brain skill stays short, and the other four carry at most one line about it ([ADR 0005]).
+# The brain skill stays short, and the other five carry at most one line about it ([ADR 0005]).
 MAX_BRAIN_WORDS = 500
 if brain_skill.exists() and len(brain_skill.read_text().split()) > MAX_BRAIN_WORDS:
     errors.append(f"skills/brain/SKILL.md: over {MAX_BRAIN_WORDS} words")
-for other in ("supercharge", "build-slice", "drive-feature", "living-docs"):
+for other in ("supercharge", "build-slice", "drive-feature", "living-docs", "adr"):
     path = root / f"skills/{other}/SKILL.md"
     lines = [l for l in path.read_text().splitlines() if "`brain`" in l] if path.exists() else []
     if len(lines) > 1:

@@ -15,11 +15,11 @@ No binary at `~/.cache/supercharge/brain/<version>/brain`? Say its size (your pl
 
 ## Answer
 
-Search in a small subagent (omp's `sonic` on `smol`; in Claude Code a fresh one on `haiku`), from the project's root: `brain search "<question>"` (`--json` gives each hit's absolute `file`). Nothing answers? Rephrase, up to three times, in other words or another language; still nothing, say so, don't guess. Answer in at most 10 lines, each claim with its path and date. The newer of two disagreeing files wins; say so. A superseded ADR is history; an amended one comes with its amendments.
+Run it yourself, from the project's root: `brain search "<question>"` (`--json` gives each hit's absolute `file`). Nothing answers? Rephrase, up to three times, in other words or another language; still nothing, say so, don't guess. Answer in at most 10 lines, each claim with its path and date. The newer of two disagreeing files wins; say so. A superseded ADR is history; an amended one comes with its amendments.
 
 ## Before asking
 
-Search each business question first. A document that settles it: cite it, don't ask. One that only informs sets your default.
+Binary cached? Search each question first, whatever its subject; the download is only for `/brain` or when the human asks for the brain. A document that settles it: cite it, don't ask or decide again. One that only informs sets your default.
 
 ## Update step
 
