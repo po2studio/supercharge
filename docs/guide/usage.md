@@ -32,6 +32,14 @@ Claude Code needs v2.1.283 or later, where auto mode is the starting permission 
 
 After a big change made outside the bundle, run `/living-docs` to bring the docs back in line.
 
+## How a review goes
+
+The builder reports a slice built, with its PR open and CI green, and starts no reviewer. The session (or `drive-feature`, for a feature's builders) does, on a different model, and decides what the builder fixes, since it holds the plan, the criteria, your words and [`risk`](config.md#risk); it never sees the diff and fixes nothing itself.
+
+- **A finding** names what it breaks (an acceptance criterion, a written rule, a doc the change made untrue, or behaviour on a state the code can reach), where, how to see it and what happens then. Anything else the reviewer noticed is a note. "No findings" is a valid result.
+- **The builder is sent** what `risk` says is worth fixing, and fixes it, or says why a finding is wrong; the session then decides. A second review checks only those findings and their fixes: does each hold, did it break what it touched. It doesn't review the slice again. A finding that survives three fixes stops for you.
+- **Nothing merges, and no `slice` or `merge` stop comes, before the review has passed.** The [review pack](#review-packs) shows the code as fixed. The stop or the report lists the findings that weren't fixed, each with its reason.
+
 ## Review packs
 
 At every `slice` and `merge` stop (not `spec` or `plan`: nothing is built yet) the agent has the review ready before it pings you, so you don't ask for it:
