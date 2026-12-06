@@ -5,7 +5,7 @@ description: Start new work in a project. Use for any change requested in a proj
 
 # supercharge
 
-Take any request to its right next step, and turn new work into something an agent can build and a human can check. Only route and plan: don't write code.
+Only route and plan: don't write code.
 
 `docs/` here means the folder set by `docs` in `AGENTS.md` (default `docs`).
 
@@ -13,7 +13,7 @@ Take any request to its right next step, and turn new work into something an age
 
 Read `AGENTS.md`, then say which route you chose:
 - **Not set up** (no `## Supercharge` block): if the human ran `/supercharge` or asked for setup, run `living-docs` yourself on its defaults, so its questions and docs go to the human in one stop; on `go`, go on with the request. Otherwise set nothing up.
-- **Direction open, or the human asks to explore:** brainstorm until they settle it: options, tradeoffs, what you'd pick. Write nothing and create no issues before then; then triage what they settled. "Not now" writes nothing.
+- **Direction open, or the human asks to explore:** brainstorm until they settle it. Write nothing and create no issues before then; then triage what they settled. "Not now" writes nothing.
 - **New work:** triage and plan it, below.
 - **Planned work** (an issue, a feature doc, "build feature 3, two at a time"): hand a feature, or any of its slices, to `drive-feature`, and a ticket to `build-slice`, with the human's words.
 - **Drifted docs:** run `living-docs` yourself.
@@ -29,7 +29,7 @@ Triage and plan each unrelated change in a request on its own. Choose the lighte
 
 A request about a shipped feature is new work: don't reopen it.
 
-Then ask: **does this change the architecture?** A new component, storage, service or deployment shape, or a change across the codebase (auth, background jobs). If so, decide it before slicing, in ADRs (`adr` skill) and `docs/ARCHITECTURE.md`, and make the first slice a thin end-to-end path through the new structure.
+Then ask: **does this change the architecture?** If so, decide it before slicing, in ADRs (`adr` skill) and `docs/ARCHITECTURE.md`, and make the first slice a thin end-to-end path through the new structure.
 
 ## The feature doc
 
