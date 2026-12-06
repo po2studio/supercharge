@@ -1,6 +1,6 @@
 # 0005: A smaller bundle that builds the same way
 
-Feature issue: [#103](https://github.com/po2studio/supercharge/issues/103). Status: **planned**.
+Feature issue: [#103](https://github.com/po2studio/supercharge/issues/103). Status: **shipped**.
 
 ## Why
 The skills have grown with every fix. `build-slice` went from 330 words on 2026-10-12 to 2,197 today, and the six skills together are 6,146. The first real project ran on the 2026-10-29 version, with a one-line review rule, and shipped 21 PRs in five days without the process breaking ([run](../../runs/2026-10-22-first-real-project.md)). The latest run, on today's skills ([run](../../runs/2026-12-06-supercharge-agents-feature-1.md)), spent most of its time in review and fix loops. The rules added to stop reviews flagging what doesn't matter ([ADR 0007](../adr/0007-the-session-decides-which-findings-get-fixed.md)) made a loop of their own. Builders also skipped test-first and kept their acceptance tests, although that rule hasn't changed since October: it now sits in a 2,200-word skill, written as an outcome, with no reason given.
@@ -105,6 +105,7 @@ A builder with none sets up the local run and records it in "How to review". A h
   - **The ledger lives in PR descriptions, not in a committed file.**
   - **The builder of slice 5 decides where the budgets live** in `scripts/check.py`.
 - **No ADR beyond 0008:** no new component, service or storage.
+- **At shipping, AC 9's totals were not met.** The audit cut every rule without evidence; what's left has evidence behind it. `build-slice`, `drive-feature` and `supercharge` are 3,819 words (target 3,100), and the six skills are 5,148 (target 4,400). The owner decides at the `merge` stop. The budgets in `scripts/check.py` hold today's counts.
 
 ## Slices
 1 and 3 together; 2 after 1; 4 after 2 and 3; 5 after 4. Slices 1, 2 and 4 all rewrite `build-slice` and `drive-feature`, so they run one after another. Slice 3 touches only the planning skills; where it shares PRODUCT, ARCHITECTURE or the guide with slice 1, it edits different paragraphs.
