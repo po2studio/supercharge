@@ -130,6 +130,9 @@ class BrainIsShortAndSimple(unittest.TestCase):
         self.assertEqual(budget, 500)
         within = SKILL + " ".join(["word"] * (budget - len(SKILL.split())))
         self.assertEqual(check_tree({"skills/brain/SKILL.md": within}), (0, "ok\n"))
+        code, out = check_tree({"skills/brain/SKILL.md": within + " word"})
+        self.assertEqual(code, 1)
+        self.assertIn(f"skills/brain/SKILL.md: {budget + 1} words, over its budget of {budget}", out)
 
     def test_another_skill_has_at_most_one_line_about_the_brain(self):
         skill = "---\nname: build-slice\ndescription: Builds.\n---\n\n"
