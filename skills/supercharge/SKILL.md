@@ -15,7 +15,7 @@ Read `AGENTS.md`, then say which route you chose:
 - **Not set up** (no `## Supercharge` block): if the human ran `/supercharge` or asked for setup, run `living-docs` yourself on its defaults, so its questions and docs go to the human in one stop; on `go`, go on with the request. Otherwise set nothing up.
 - **Direction open, or the human asks to explore:** brainstorm until they settle it: options, tradeoffs, what you'd pick. Write nothing and create no issues before then; then triage what they settled. "Not now" writes nothing.
 - **New work:** triage and plan it, below.
-- **Planned work** (an issue, a feature doc, "build feature 3, two at a time"): hand a feature, or a slice without an issue, to `drive-feature`, and a ticket or slice issue to `build-slice`, with the human's words.
+- **Planned work** (an issue, a feature doc, "build feature 3, two at a time"): hand a feature, or any of its slices, to `drive-feature`, and a ticket to `build-slice`, with the human's words.
 - **Drifted docs:** run `living-docs` yourself.
 
 A missing config key is asked for in the request's batch, as `living-docs` says.

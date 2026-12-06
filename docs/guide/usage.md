@@ -27,8 +27,8 @@ Claude Code needs v2.1.283 or later, where auto mode is the starting permission 
   /drive-feature <feature issue URL> build only slice 2
   ```
 
+- **Changing the plan mid-build:** tell the session. A changed decision is a new ADR (the old one changes only its status line), the feature doc is edited on the feature branch, active builders are told to merge it before they report, and the builder holding a slice the change invalidates reworks it.
 - **One ticket per session**, for example several side by side: start its issue from your ADE, or run `/build-slice <issue URL>`. A builder subagent builds it, a different model reviews it, and the session relays its stop. Each gets its own PR into `main` that closes its issue, merged on your `go` if `merge` is set.
-- **An older feature planned with sub-issues** still builds: its slices are issues labelled `slice` and `feature:NNNN`, each linking to its feature issue. Pick slices the feature doc marks as buildable together. When the last one merges, its stop tells you to start the feature issue, which does only the finish (docs, `living-docs`, status) and whose PR closes it.
 
 After a big change made outside the bundle, run `/living-docs` to bring the docs back in line.
 
@@ -56,8 +56,8 @@ At every `slice` and `merge` stop (not `spec` or `plan`: nothing is built yet) t
 Every issue the bundle creates starts with the command that builds it, so you can start work from your ADE's issue list. It reads for you first, then the builder:
 
 - **A ticket:** why (the problem and who has it), what changes for them, acceptance criteria (what you can observe), how to check it, what's out of scope, and last what it touches. Titles state the outcome.
-- **A feature:** one issue, no sub-issues: the why, what changes, its slices as a checklist of outcome titles in build order, and a link to the feature doc, which holds each slice's criteria. `drive-feature` ticks a slice once it's merged into the feature branch, so the issue shows how far the feature is.
+- **A feature:** one issue: the why, what changes, its slices as a checklist of outcome titles in build order, and a link to the feature doc, which holds each slice's criteria. `drive-feature` ticks a slice once it's merged into the feature branch, so the issue shows how far the feature is.
 
 To change the format, put your own `docs/issue-template.md` in the project (in the folder [`docs`](config.md#docs) names): it replaces the default, `skills/supercharge/issue-template.md`, whole. Every issue still starts with the build command, a ticket has acceptance criteria, and a feature issue has the slice checklist, links its doc and copies no criteria.
 
-Filter the list with `is:open label:feature` for the features, or `is:open label:ready-for-agent -label:slice` for everything you can start.
+Filter the list with `is:open label:feature` for the features, or `is:open label:ready-for-agent` for everything you can start.
