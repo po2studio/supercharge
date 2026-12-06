@@ -44,9 +44,9 @@ The builder reports a slice built, with its PR open and CI green, and starts no 
 
 At every `slice` and `merge` stop (not `spec` or `plan`: nothing is built yet) the agent has the review ready before it pings you, so you don't ask for it:
 
-- **Evidence.** A change with a UI: one screenshot per acceptance criterion, shown inline in the PR (uploaded with `gh --attach`, gh 2.99 or later; no image is committed). A change with no UI: the exact commands and their real output. A change with no runtime: how the diff meets the criteria, with nothing to try or log in to. A feature's final PR gets fresh evidence on the feature branch once every slice is merged. Without a GitHub remote, or with an older `gh`, the screenshots are files outside the repo and the stop lists their paths (with an old `gh` it also says to update).
-- **Where to try it,** the first that exists: this PR's preview deploy (the stop waits until it's live), a staging site the docs name, or the exact local commands, offline on the fakes with sample data. Nothing new is set up.
-- **Numbered test steps** written from the acceptance criteria.
+- **Where to try it,** the first that exists: this PR's preview deploy (the stop waits until it's live), a staging site the docs name, or a local run on the fakes with seeded sample data and a test login the agent made. With none, the first slice that has something to try sets up the local run and records it in "How to review"; a hosted place is a `proposed` ADR for you to accept. A feature's final PR gets its pack fresh on the feature branch once every slice is merged.
+- **Sample data** the steps use, and how to get it.
+- **Numbered test steps** written from the acceptance criteria, each with what you should see. For a runtime without a UI, the exact commands and their real output; for no runtime, how the diff meets the criteria, with nothing to try or log in to.
 - **A login,** printed in the chat stop only, when the agent made the account itself: local sample data, or a preview or staging site it can sign up on. Otherwise the stop says to use your own account. A login never appears in a PR, issue, commit or doc.
 
 `living-docs` records a short "How to review" in `AGENTS.md` (the preview URL pattern or local run command, and how a test login is made, never the credentials) so later builders reuse it. Beyond its commands, conventions, config block, "How to review" and links, it keeps `AGENTS.md` free of a repo map and of anything the README or the linked docs already say, since every session loads it.
