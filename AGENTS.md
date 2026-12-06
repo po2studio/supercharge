@@ -9,13 +9,13 @@ Supercharge is a skill bundle for omp and Claude Code.
 
 ## Checks
 
-`python3 scripts/check.py` checks each skill's frontmatter (a description's first sentence is at most 57 characters, the whole at most 1024, and no plain value YAML would misparse, such as one with `: `), `skills/brain/brain.json` and the relative links in the Markdown; `python3 -m unittest scripts/test_check.py` tests the `brain.json` rules. CI runs both.
+`python3 scripts/check.py` checks each skill's frontmatter (a description's first sentence is at most 57 characters, the whole at most 1024, and no plain value YAML would misparse, such as one with `: `), `skills/brain/brain.json`, each skill's word count against its budget in `WORD_BUDGETS` (a skill with no budget fails), and the relative links in the Markdown; `python3 -m unittest scripts/test_check.py` tests the `brain.json` and budget rules. CI runs both.
 
 For `brain/` (CI runs these when `brain/` changes; the first build needs `curl` and the network once, to fetch the model into `brain/assets/`, and needs a C and C++ compiler): `cd brain && cargo fmt --check && cargo clippy --release --all-targets -- -D warnings && cargo test --release && cargo run --release -- eval`. `SUPERCHARGE_CACHE_DIR` moves the index cache, which tests use. `brain/scripts/smoke.sh <binary>` runs a built binary alone with an empty environment. `brain/scripts/scale.sh <binary> [chunks] [docs]` runs the two scale measurements (`brain bench`, and a fresh machine's first index from a shared one) with a released binary; it is not a CI step.
 
 ## Conventions
 
-- Every line in a skill should change behaviour. Keep additions short and in the skills' existing voice: guide how the agent works, not how it does the work.
+- Every line in a skill should change behaviour, and each skill has a word budget in `scripts/check.py` (its count plus at most 10%): a new line must fit it, and raising a budget is a visible change in the diff. Keep additions short and in the skills' existing voice: guide how the agent works, not how it does the work.
 - The README is a short intro, at most 900 words, with the six model stacks; keep it that way and put detail in `docs/guide/`. The guide describes the skills' behaviour in detail (the `approve` table in `config.md`, `usage.md`): a skill change that alters what the human does or sees updates it, and the README only where it would now be untrue. A model change updates the README's stacks and `docs/guide/models.md`.
 - No smoke run and no end-to-end test for skill changes (owner's decision, 2026-10-29): skill text has no runtime. Verification is the independent review of the diff against the acceptance criteria; the next real run confirms the behaviour.
 - A real run gets a write-up in `runs/YYYY-MM-DD-slug.md`: setup, result, what went wrong, changes made afterwards.

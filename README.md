@@ -21,8 +21,8 @@ agent   One ticket. One question (default in brackets):
 you     go
 
 agent   Built tests first, run in the browser, reviewed by a different model.
-        PR #42 into main, CI green. Screenshot in the PR; try it at the
-        preview, steps below. Reply go to merge.
+        PR #42 into main, CI green. Try it at the preview with the sample
+        data, steps below. Reply go to merge.
 
 you     go
 ```
@@ -63,7 +63,7 @@ flowchart LR
     E --> F["main"]
 ```
 
-Each slice is its own small PR with acceptance tests, a decision ledger and updated docs. Rigour scales with `risk`, and [`approve`](docs/guide/config.md) sets where you stop: by default you check the plan and say `go` to merge.
+Each slice is its own small PR, built tests first, with a decision ledger and updated docs. Rigour scales with `risk`, and [`approve`](docs/guide/config.md) sets where you stop: by default you check the plan and say `go` to merge.
 
 ## Model stacks
 

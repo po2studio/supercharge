@@ -1,6 +1,6 @@
 # Issue template
 
-The default for every issue `supercharge` creates. Replace it whole with `docs/issue-template.md`. Write for a human first and keep it short: enough to understand what is being done, no more.
+The default for every issue `supercharge` creates; `docs/issue-template.md` replaces it whole. Write for a human first, short: enough to understand what is being done.
 
 ## Ticket
 

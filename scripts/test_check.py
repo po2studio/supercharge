@@ -1,5 +1,6 @@
-"""Tests for the frontmatter and `skills/brain/brain.json` rules in check.py: `python3 -m unittest scripts/test_check.py`."""
+"""Tests for the frontmatter, `skills/brain/brain.json` and word-budget rules in check.py: `python3 -m unittest scripts/test_check.py`."""
 
+import ast
 import copy
 import json
 import shutil
@@ -10,6 +11,12 @@ import unittest
 from pathlib import Path
 
 CHECK = Path(__file__).resolve().parent / "check.py"
+# The budgets as check.py states them, so a raised budget needs no edit here.
+BUDGETS = next(
+    ast.literal_eval(n.value)
+    for n in ast.parse(CHECK.read_text()).body
+    if isinstance(n, ast.Assign) and n.targets[0].id == "WORD_BUDGETS"
+)
 PLATFORMS = ["linux-x64", "linux-arm64", "macos-arm64", "macos-x64"]
 SKILL = "---\nname: brain\ndescription: Search your documents (175 MB download on first use). Answers from files.\n---\n\n# brain\n"
 GOOD = {
@@ -118,12 +125,14 @@ def check_tree(files):
 
 
 class BrainIsShortAndSimple(unittest.TestCase):
-    def test_the_brain_skill_is_at_most_500_words(self):
-        words = " ".join(["word"] * 400)
-        self.assertEqual(check_tree({"skills/brain/SKILL.md": SKILL + words}), (0, "ok\n"))
-        code, out = check_tree({"skills/brain/SKILL.md": SKILL + " ".join(["word"] * 500)})
+    def test_the_brain_skill_stays_within_its_budget(self):
+        budget = BUDGETS["brain"]
+        self.assertEqual(budget, 500)
+        within = SKILL + " ".join(["word"] * (budget - len(SKILL.split())))
+        self.assertEqual(check_tree({"skills/brain/SKILL.md": within}), (0, "ok\n"))
+        code, out = check_tree({"skills/brain/SKILL.md": within + " word"})
         self.assertEqual(code, 1)
-        self.assertIn("over 500 words", out)
+        self.assertIn(f"skills/brain/SKILL.md: {budget + 1} words, over its budget of {budget}", out)
 
     def test_another_skill_has_at_most_one_line_about_the_brain(self):
         skill = "---\nname: build-slice\ndescription: Builds.\n---\n\n"
@@ -140,6 +149,29 @@ class BrainIsShortAndSimple(unittest.TestCase):
             self.assertIn(f"mentions {word}", out)
         # History keeps its words.
         self.assertEqual(check_tree({"docs/adr/0003-x.md": "# 3\n\nBRAIN.md\n"}), (0, "ok\n"))
+
+
+class EachSkillHasAWordBudget(unittest.TestCase):
+    HEAD = "---\nname: build-slice\ndescription: Builds.\n---\n\n"
+
+    def skill(self, words):
+        return self.HEAD + " ".join(["word"] * (words - len(self.HEAD.split())))
+
+    def test_a_skill_at_its_budget_passes(self):
+        budget = BUDGETS["build-slice"]
+        self.assertEqual(check_tree({"skills/build-slice/SKILL.md": self.skill(budget)}), (0, "ok\n"))
+
+    def test_a_skill_over_its_budget_fails_naming_the_skill_its_count_and_its_budget(self):
+        budget = BUDGETS["build-slice"]
+        code, out = check_tree({"skills/build-slice/SKILL.md": self.skill(budget + 1)})
+        self.assertEqual(code, 1)
+        self.assertIn(f"skills/build-slice/SKILL.md: {budget + 1} words, over its budget of {budget}", out)
+
+    def test_a_skill_with_no_budget_fails(self):
+        skill = "---\nname: new-skill\ndescription: Does.\n---\n\nShort.\n"
+        code, out = check_tree({"skills/new-skill/SKILL.md": skill})
+        self.assertEqual(code, 1)
+        self.assertIn("skills/new-skill/SKILL.md: no word budget", out)
 
 
 class FrontmatterIsPlainYaml(unittest.TestCase):
