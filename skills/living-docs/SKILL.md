@@ -5,8 +5,6 @@ description: Create or refresh a project's living docs. Writes AGENTS.md plus do
 
 # living-docs
 
-Give any agent arriving cold what it needs to work well, in as few words as possible.
-
 Only write docs: don't plan or build. It needs judgement, so run it in the session on the planning model, never in a builder subagent. With `brain` installed, follow its "Before asking" and "Update step", and with a `brain:` source listed write no new `docs/BUSINESS.md` (an existing one stays): that context lives in the brain.
 
 ## The docs
@@ -23,13 +21,11 @@ Only write docs: don't plan or build. It needs judgement, so run it in the sessi
 ## How to work
 
 - Docs describe current truth. Plans and history belong elsewhere (features, ADRs, git).
-- Derive from the code and existing docs first. Where they disagree, believe the code and flag the gap.
 - Ask the human only what you can't find out: business context and rules, intent, architecture direction, third parties. Decide technical details yourself. Ask in one batch, each question with a suggested default.
 - A `shipped` feature doc is history: don't update it; PRODUCT, ARCHITECTURE and ADRs win where it disagrees.
 - What the human wrote or approved is binding: refine the wording, not the meaning.
 - Check accepted ADRs against the code too. One that no longer holds is superseded by a new ADR, or flagged.
-- Check facts about outside services (model IDs, API versions, prices) against the service itself, not memory or search results.
-- Prefer short and accurate over complete. Describe what exists or was asked for, not what's missing.
+- Prefer short and accurate over complete.
 
 ## Config block (in AGENTS.md)
 

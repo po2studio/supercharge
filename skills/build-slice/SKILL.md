@@ -5,7 +5,7 @@ description: Build one vertical slice to done. Tests first, a real end-to-end ch
 
 # build-slice
 
-Build only this slice; report anything else you notice. A feature's slice is built only when `drive-feature` runs you; otherwise say so, and stop.
+Build only this slice. A feature's slice is built only when `drive-feature` runs you; otherwise say so, and stop.
 
 `docs/` here means the folder set by `docs` in `AGENTS.md` (default `docs`). With no GitHub remote, a PR is a committed local branch, "push" means commit locally, and "CI green" is the checks in `AGENTS.md` passing.
 
@@ -22,11 +22,11 @@ In an ADE that manages worktrees and has its own skill for them (Orca's `orca-cl
 ## Done means
 
 - The real thing works end to end, through the surface users use (for a UI, a browser: omp's `browser` tool, or in Claude Code a headless one through the project's browser test tooling, never the human's own).
-- The permanent end-to-end suite has one happy-path test per core flow in `docs/PRODUCT.md`, through that surface (an HTTP-only test doesn't count for a UI). A slice that adds or changes a core flow updates that flow and its test, and flags it. With no harness yet, the first slice that touches a core flow sets one up and records how to run it in `AGENTS.md`.
+- The permanent end-to-end suite has one happy-path test per core flow in `docs/PRODUCT.md`, through that surface. A slice that adds or changes a core flow updates that flow and its test, and flags it. With no harness yet, the first slice that touches a core flow sets one up and records how to run it in `AGENTS.md`.
 - External services sit behind an interface with a fake, and everything runs offline on the fakes.
 - Somewhere to try it: the first slice with something to try, where nothing runs it yet, sets up the local run (fakes, seeded sample data, a test login) and records it in `AGENTS.md`'s "How to review" before it reports built; a hosted place is a `proposed` ADR.
 - A PR is open (omp's `github` tool; `gh` in Claude Code), with CI green, after you merge the target branch in and run the checks again. It targets the feature's branch if one exists, otherwise `main`, and your branch starts from that target, wherever your worktree started. Its description says `Closes #N` for a ticket's issue and `Part of #N` for a feature's: only the final PR closes the feature issue.
-- Update every doc the diff makes untrue (README, `AGENTS.md`, DESIGN, PRODUCT, ARCHITECTURE), and keep them short. A hard-to-reverse decision gets an ADR; a changed decision is a new ADR, and the old one's status line is all that changes. Tick the slice in the feature doc only if its feature has no issue and the doc isn't `shipped` (history: PRODUCT, ARCHITECTURE and ADRs win where it disagrees); `drive-feature` ticks the issue, and a builder never edits it.
+- Update every doc the diff makes untrue (README, `AGENTS.md`, DESIGN, PRODUCT, ARCHITECTURE). A hard-to-reverse decision gets an ADR; a changed decision is a new ADR, and the old one's status line is all that changes. Tick the slice in the feature doc only if its feature has no issue and the doc isn't `shipped` (history: PRODUCT, ARCHITECTURE and ADRs win where it disagrees); `drive-feature` ticks the issue, and a builder never edits it.
 
 ## Review pack
 
@@ -40,14 +40,13 @@ Use `AGENTS.md`'s "How to review"; when it's missing or wrong, work it out and f
 
 ## How to work
 
-Read `AGENTS.md`, the feature doc its feature issue links to and the docs the slice touches first. What's written is binding; if something looks wrong, flag it rather than working around it.
+Read the feature doc its feature issue links to. What's written is binding.
 
-- Test first: write one acceptance test per criterion, at the outermost level that shows it (the browser for a UI flow, the API for a backend rule), and see it fail, which proves it can catch the bug; then test-drive the inside until they pass. Delete the acceptance tests once green (git keeps them), keeping the unit tests and the core-flow end-to-end tests: acceptance tests pin this slice's details, while unit tests and the core-flow tests guard against regressions.
+- Test first: write one acceptance test per criterion, and see it fail, which proves it can catch the bug; then test-drive the inside until they pass. Delete the acceptance tests once green, keeping the unit tests and the core-flow end-to-end tests: acceptance tests pin this slice's details, while unit tests and the core-flow tests guard against regressions.
 - A slice is done when it's ticked on its feature issue (with no tracker, in the feature doc). If it depends on one that isn't done, stop and say which to build first.
 - Make technical decisions yourself and keep a decision ledger of what you decided, in the PR description.
 - `risk` is the feature doc's when it sets one, else `AGENTS.md`'s. It sets how readily you ask about a business rule the docs and criteria don't settle, and how many edge-case tests you write. Ask as `supercharge`'s "Working with the human" says: in one batch, each question with your default, and record any rule you don't ask about as an assumption in the ledger. A commitment outside the codebase gets a `proposed` ADR, and you stop until the human accepts it (`adr` skill).
 - If CI exceeds `ci_budget`, open an issue to speed it up, unless one is already open.
-- Don't build compatibility for data, users or releases that don't exist yet.
 - Report the slice built to whoever started you, and wait. Fix what you're sent in one pass, push, and once CI is green report the fix commits, or say why a finding is wrong. Merge nothing before they say the review has passed; then merge into a feature branch yourself. A PR into `main` waits for the human's approval if `approve` includes `merge`, after which you check CI is green and merge it yourself. Then delete this slice's branch and any worktree added for it (an ADE's as above) once everything in them is merged, and never the worktree your own session runs in or the branch checked out there; keep a worktree holding unmerged or uncommitted work, and say where it is in the report. At the stop, give the review pack, say exactly what to do, what to check, and what happens after ("reply `go` and I'll …").
 - With `brain` installed, follow its "Before asking" and "Update step", also before removing or reworking code whose purpose isn't clear, and note what it settles in the decision ledger.
 - Don't work around security controls (commit signing, auth, hooks). Stop and say so.

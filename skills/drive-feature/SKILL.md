@@ -31,11 +31,11 @@ If the human changes the plan during a build:
 
 ## Finish
 
-Tick each step as you do it. `living-docs` is its own step.
+Tick each step as you do it.
 
 1. Check that every core flow the feature doc lists has a passing happy-path end-to-end test, as `build-slice` defines it. Build a missing one with `build-slice`. Flag gaps from before this feature in the report.
 2. Check that the docs describe what actually shipped: PRODUCT, ARCHITECTURE, the feature doc. Fix any drift you find in them, including drift from before this feature. Where an ADR is contradicted or made untrue, write a new one superseding it; the old one's status line is all that changes. Where docs conflict on a product rule, say which rule the code follows today, and flag it.
-3. Run `living-docs` yourself, not in a subagent, on the feature branch, even if the docs look current. Set the status to `shipped`; after that nothing updates the doc.
+3. Run `living-docs` yourself, not in a subagent, on the feature branch. Set the status to `shipped`; after that nothing updates the doc.
 4. Open one PR from the feature branch into `main`, with `Closes #N` for the feature issue if there is one and the checks only a human can do (real devices, real files) as a checklist. If `approve` includes `merge`, first make `build-slice`'s review pack for it on the merged feature branch, using the final PR's preview (not a slice PR's), else a staging site, else the local run, with steps and sample data fresh from the feature's criteria; then stop for the human's approval. Check CI is green and merge it yourself, and clean up the branches and worktrees this run created, never the worktree your own session runs in or the branch checked out there.
 5. With `brain` installed, follow its "Update step" after the final PR merges into `main`, giving it the feature doc and the merged PRs, and add its report to yours.
 6. Hand back one report: the finish checklist, ticked, with why any step didn't run; what shipped, with links; the combined decision ledger; anything flagged or parked, and the findings not fixed with their reasons; what needs human review; last, the stop. Once nothing is left, say to start a new session for the next request; the docs carry everything.
