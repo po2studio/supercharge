@@ -1,9 +1,9 @@
 # AGENTS.md
 
-Supercharge is a skill bundle for omp and Claude Code. The skills are `skills/*/SKILL.md` (`skills/supercharge/` also holds `issue-template.md`, the default issue format, which a project's own `docs/issue-template.md` replaces; `skills/brain/` holds `brain.json`, the pins of its binary, and `brain-ci.yml`, the workflow it writes into a GitHub brain repo); `brain/` is the Rust source of that binary, the one piece of code, released from this repo; `README.md` is the short intro for users and `docs/guide/` holds the detail they still need; `runs/` holds write-ups of real runs. A feature is one GitHub issue whose slice checklist is its progress record; features planned earlier with sub-issues still build (see the Issues rule in PRODUCT).
+Supercharge is a skill bundle for omp and Claude Code.
 
 - [docs/PRODUCT.md](docs/PRODUCT.md): what the bundle does, its core flows and rules
-- [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md): how it's built and distributed
+- [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md): how it's built and distributed, and what lives where
 - `docs/features/`: feature docs; `docs/adr/`: decisions
 - `docs/guide/`: the user guide: `usage.md`, `config.md`, `models.md`, `brain.md`
 
