@@ -1,6 +1,6 @@
 # 0007: The session decides which review findings get fixed
 
-Status: accepted
+Status: amended by [0008](0008-one-review-one-fix-pass.md)
 
 ## Context
 
