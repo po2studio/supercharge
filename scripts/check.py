@@ -94,10 +94,23 @@ if pins.exists():
                     f"skills/brain/SKILL.md: description says {stated.group(1)} MB, brain.json says {min(sizes) / 1e6:.0f} to {max(sizes) / 1e6:.0f} MB"
                 )
 
-# The brain skill stays short, and the other five carry at most one line about it ([ADR 0005]).
-MAX_BRAIN_WORDS = 500
-if brain_skill.exists() and len(brain_skill.read_text().split()) > MAX_BRAIN_WORDS:
-    errors.append(f"skills/brain/SKILL.md: over {MAX_BRAIN_WORDS} words")
+# One word budget per skill: its count after the audit plus at most 10%, so a skill stays as short as it was made.
+# A new skill needs a budget here, and raising one is a visible change in a diff. The brain skill stays short ([ADR 0005]).
+WORD_BUDGETS = {
+    "adr": 225,
+    "brain": 500,
+    "build-slice": 1750,
+    "drive-feature": 1000,
+    "living-docs": 680,
+    "supercharge": 1375,
+}
+for skill in sorted(root.glob("skills/*/SKILL.md")):
+    name, words = skill.parent.name, len(skill.read_text().split())
+    if name not in WORD_BUDGETS:
+        errors.append(f"{skill.relative_to(root)}: no word budget; add one to WORD_BUDGETS in scripts/check.py")
+    elif words > WORD_BUDGETS[name]:
+        errors.append(f"{skill.relative_to(root)}: {words} words, over its budget of {WORD_BUDGETS[name]}")
+# The other five carry at most one line about the brain ([ADR 0005]).
 for other in ("supercharge", "build-slice", "drive-feature", "living-docs", "adr"):
     path = root / f"skills/{other}/SKILL.md"
     lines = [l for l in path.read_text().splitlines() if "`brain`" in l] if path.exists() else []
