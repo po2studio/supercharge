@@ -63,7 +63,7 @@ flowchart LR
     E --> F["main"]
 ```
 
-Each slice is its own small PR with acceptance tests, a decision ledger and updated docs. Rigour scales with `risk`, and [`approve`](docs/guide/config.md) sets where you stop: by default you check the plan and say `go` to merge.
+Each slice is its own small PR, built tests first, with a decision ledger and updated docs. Rigour scales with `risk`, and [`approve`](docs/guide/config.md) sets where you stop: by default you check the plan and say `go` to merge.
 
 ## Model stacks
 
