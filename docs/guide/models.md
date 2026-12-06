@@ -20,7 +20,7 @@ Model IDs take the provider prefix omp needs: `anthropic/`, `openai-codex/` (a C
 
 ## In Claude Code
 
-There are no model roles: the session runs on the model you pick (`/model`), builders on `sonnet`, and the reviewer on a different Claude model (`opus` for a `sonnet` builder, otherwise `sonnet`). So a ticket is built on `sonnet` and reviewed by `opus`, whatever model the session runs on. That is the Anthropic stack, with its roles fixed to those aliases (`sonnet`, `opus`, `haiku`) rather than the exact versions the README names. The cross-company reviewer is omp-only; if no such reviewer can be started, `build-slice` stops and says so.
+There are no model roles: the session runs on the model you pick (`/model`), builders on `sonnet`, and the reviewer on a different Claude model (`opus` for a `sonnet` builder, otherwise `sonnet`). So a ticket is built on `sonnet` and reviewed by `opus`, whatever model the session runs on. That is the Anthropic stack, with its roles fixed to those aliases (`sonnet` and `opus`) rather than the exact versions the README names. The cross-company reviewer is omp-only; if no such reviewer can be started, `build-slice` stops and says so.
 
 ## Prices
 

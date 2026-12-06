@@ -130,7 +130,7 @@ modelRoles:
 
 Check with `omp config get modelRoles`. `openai-codex/` is the ChatGPT subscription; with an API key use `openai/`.
 
-Claude Code has no model roles: it runs the Anthropic stack, on `sonnet`, `opus` and `haiku`, with the session on the model you pick. Prices, evidence and when to swap in GLM-5.4: [models guide](docs/guide/models.md).
+Claude Code has no model roles: it runs the Anthropic stack, on `sonnet` and `opus`, with the session on the model you pick. Prices, evidence and when to swap in GLM-5.4: [models guide](docs/guide/models.md).
 
 ## The brain
 
