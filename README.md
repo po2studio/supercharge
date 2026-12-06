@@ -74,7 +74,7 @@ modelRoles:
   default: anthropic/claude-opus-5-5      # plans and drives
   task: anthropic/claude-sonnet-5-5       # builds
   slow: openai-codex/gpt-6.2-sol          # reviews
-  smol: anthropic/claude-haiku-5-5        # searches, titles
+  smol: anthropic/claude-haiku-5-5        # session titles
 ```
 
 | Stack | `default` plans | `task` builds | `slow` reviews | `smol` small jobs |

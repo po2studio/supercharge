@@ -12,7 +12,7 @@ There are three, and they need different things:
 
 ## Roles in omp
 
-In omp the agent picks the agent (`task`, `reviewer`, `sonic`), never the model: omp's model roles set each agent's model. The session (planning and driving) runs on `default`, builders (omp's `task` agent) on `task`, the reviewer on `slow`, and small jobs (`sonic` searches, session titles) on `smol`. Set them in `~/.omp/agent/config.yml` and check with `omp config get modelRoles`.
+In omp the agent picks the agent (`task`, `reviewer`), never the model: omp's model roles set each agent's model. The session (planning and driving) runs on `default`, builders (omp's `task` agent) on `task`, the reviewer on `slow`, and small jobs (session titles) on `smol`. Set them in `~/.omp/agent/config.yml` and check with `omp config get modelRoles`.
 
 Without `task`, builders run on `default`; without `smol`, so do the small jobs, at the planning model's price. Keep `task` and `slow` different. On a subscription, choose by quota rather than price: a cheaper builder still saves most of it, because building uses most of the tokens.
 
@@ -21,8 +21,6 @@ Model IDs take the provider prefix omp needs: `anthropic/`, `openai-codex/` (a C
 ## In Claude Code
 
 There are no model roles: the session runs on the model you pick (`/model`), builders on `sonnet`, and the reviewer on a different Claude model (`opus` for a `sonnet` builder, otherwise `sonnet`). So a ticket is built on `sonnet` and reviewed by `opus`, whatever model the session runs on. That is the Anthropic stack, with its roles fixed to those aliases (`sonnet`, `opus`, `haiku`) rather than the exact versions the README names. The cross-company reviewer is omp-only; if no such reviewer can be started, `build-slice` stops and says so.
-
-The `brain` skill's searches run in a small-model subagent: omp's `sonic` on `smol` (`scout` is read-only and can't run the binary), and in Claude Code a fresh subagent on `haiku`.
 
 ## Prices
 
