@@ -34,11 +34,11 @@ After a big change made outside the bundle, run `/living-docs` to bring the docs
 
 ## How a review goes
 
-The builder reports a slice built, with its PR open and CI green, and starts no reviewer. The session (or `drive-feature`, for a feature's builders) does, on a different model, and decides what the builder fixes, since it holds the plan, the criteria, your words and [`risk`](config.md#risk); it never sees the diff and fixes nothing itself.
+The builder reports a slice built, with its PR open and CI green, and starts no reviewer. The session (or `drive-feature`, for a feature's builders) does, on a different model, and decides what the builder fixes, since it holds the plan, the criteria and your words; it never sees the diff and fixes nothing itself. There is one review and one fix pass per slice.
 
-- **A finding** names what it breaks (an acceptance criterion, a written rule, a doc the change made untrue, or behaviour on a state the code can reach), where, how to see it and what happens then. Anything else the reviewer noticed is a note. "No findings" is a valid result.
-- **The builder is sent** what `risk` says is worth fixing, and fixes it, or says why a finding is wrong; the session then decides. A second review checks only those findings and their fixes: does each hold, did it break what it touched. It doesn't review the slice again. A finding that survives three fixes stops for you.
-- **Nothing merges, and no `slice` or `merge` stop comes, before the review has passed.** The [review pack](#review-packs) shows the code as fixed. The stop or the report lists the findings that weren't fixed, each with its reason.
+- **What goes to the builder** is "a finding that breaks an acceptance criterion, a written rule (`AGENTS.md`, PRODUCT, ARCHITECTURE, an ADR, the feature doc) or a doc the diff made untrue; or one that, in normal use or after an ordinary failure (a crash, a restart, a network error), records wrong data, loses data or stops a user finishing a core flow. A path that needs a rare timing window, unusual hand edits or data that doesn't exist yet is a note." Each finding names what it breaks, where, how to see it and what happens then. Anything else the reviewer noticed is a note too. "No findings" is a valid result. The rule is the same at every [`risk`](config.md#risk), which sets only how readily the agent asks about business rules and how many edge-case tests the builder writes.
+- **The builder is sent** the findings that meet that rule, once, and fixes them in one pass, or says why a finding is wrong; the session then decides. No second reviewer looks at the fixes: the review has passed when there's nothing to send, or the fixes are pushed and CI is green on the pushed head. A fix that can't get CI green in three tries stops for you.
+- **Nothing merges, and no `slice` or `merge` stop comes, before the review has passed.** The [review pack](#review-packs) shows the code as fixed. The stop or the report lists the findings that weren't fixed and the reviewer's notes, each with its reason.
 
 ## Review packs
 
