@@ -14,7 +14,7 @@ Claude Code needs v2.1.283 or later, where auto mode is the starting permission 
    - **New work:** small things are done directly (no issue, no planning stop, but built in a builder subagent and reviewed on a different model); a ticket gets one issue and is built the same way; bigger work gets a feature doc plus one GitHub feature issue that lists the slices as a checklist. The doc reaches `main` on its own PR, which the agent merges without waiting for `merge`.
    - **Planned work** (an issue, a feature doc, "build feature 3, two at a time"): it hands it to `drive-feature` or `build-slice`.
    - **Drifted docs:** it runs `living-docs` in the session.
-3. **Do what each stop says.** Answer the questions (`go` accepts the defaults), check the plan if `plan` is in [`approve`](config.md#approve), and approve the PR into `main` with `go`, using the [review pack](#review-packs) it comes with. The agent merges it, and the docs are already current. (`merge` is in `approve` by default; without it the agent merges as soon as CI is green.) A feature ends the planning session: start its issue from your ADE, or run `/drive-feature <its URL>`, in a fresh session.
+3. **Do what each stop says.** Answer the questions (`go` accepts the defaults), check the plan if `plan` is in [`approve`](config.md#approve), and approve the PR into `main` with `go`, using the [review pack](#review-packs) it comes with. The agent merges it, and the docs are already current. (`merge` is in `approve` by default; without it the agent merges as soon as CI is green, and for built code once its review has passed.) A feature ends the planning session: start its issue from your ADE, or run `/drive-feature <its URL>`, in a fresh session.
 
 ## Building a plan
 
@@ -31,6 +31,14 @@ Claude Code needs v2.1.283 or later, where auto mode is the starting permission 
 - **An older feature planned with sub-issues** still builds: its slices are issues labelled `slice` and `feature:NNNN`, each linking to its feature issue. Pick slices the feature doc marks as buildable together. When the last one merges, its stop tells you to start the feature issue, which does only the finish (docs, `living-docs`, status) and whose PR closes it.
 
 After a big change made outside the bundle, run `/living-docs` to bring the docs back in line.
+
+## How a review goes
+
+The builder reports a slice built, with its PR open and CI green, and starts no reviewer. The session (or `drive-feature`, for a feature's builders) does, on a different model, and decides what the builder fixes, since it holds the plan, the criteria, your words and [`risk`](config.md#risk); it never sees the diff and fixes nothing itself.
+
+- **A finding** names what it breaks (an acceptance criterion, a written rule, a doc the change made untrue, or behaviour on a state the code can reach), where, how to see it and what happens then. Anything else the reviewer noticed is a note. "No findings" is a valid result.
+- **The builder is sent** what `risk` says is worth fixing, and fixes it, or says why a finding is wrong; the session then decides. A second review checks only those findings and their fixes: does each hold, did it break what it touched. It doesn't review the slice again. A finding that survives three fixes stops for you.
+- **Nothing merges, and no `slice` or `merge` stop comes, before the review has passed.** The [review pack](#review-packs) shows the code as fixed. The stop or the report lists the findings that weren't fixed, each with its reason.
 
 ## Review packs
 
