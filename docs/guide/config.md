@@ -13,19 +13,13 @@ One more key is optional and never part of the block `living-docs` writes: `brai
 
 ## `risk`
 
-How costly a mistake would be. It sets the rigour (edge-case tests, which review findings get fixed) and how readily the agent asks about business rules:
+How costly a mistake would be. It sets how readily the agent asks about business rules and how many edge-case tests a builder writes:
 
 - **`low`:** asks only when it can't go on without an answer.
 - **`medium`:** asks where a wrong guess would record wrong data or be hard to undo, for example how currencies are handled.
 - **`high`:** asks about any business rule that isn't written down.
 
-It also sets which review findings the builder is sent to fix. The reviewer looks the same at every level; the session, which holds the plan and your words, decides what is worth fixing ([how a review goes](usage.md#how-a-review-goes)):
-
-- **`low`:** what breaks an acceptance criterion or a written rule.
-- **`medium`:** also a reachable defect that records wrong data, is hard to undo or stops a user finishing a core flow.
-- **`high`:** any defect on a reachable state.
-
-A doc the change made untrue is fixed at every level. Findings that aren't fixed are listed with their reasons in the stop or the report.
+It doesn't change which review findings get fixed: one rule decides that at every level ([how a review goes](usage.md#how-a-review-goes)).
 
 ## `approve`
 
@@ -35,7 +29,7 @@ Everything runs on its own except the steps listed in `approve`. At each one the
 |---|---|---|---|
 | `spec` | After the feature doc's deliverables and acceptance criteria, before slicing | Check *what* gets built. Reply `go` or say what to change | It plans the slices |
 | `plan` | After the slices are planned, before building | Check what gets built and how it's cut. Reply `go` or say what to change | It creates the issues. A ticket is built in a builder subagent, reviewed on a different model; a feature is built once you start its issue in a fresh session |
-| `slice` | After each slice, or each batch built together, is built, reviewed (its findings fixed as above) and merged into the feature branch | Try it: the stop has the [review pack](usage.md#review-packs). Reply `go` or report a problem | It fixes the problem, or starts the next slice |
+| `slice` | After each slice, or each batch built together, is built, reviewed (one review, one fix pass) and merged into the feature branch | Try it: the stop has the [review pack](usage.md#review-packs). Reply `go` or report a problem | It fixes the problem, or starts the next slice |
 | `merge` | After every slice is done and the docs are refreshed on the feature branch | Review the one PR (or branch) into `main`, its evidence and its checklist of human-only checks; the stop has the [review pack](usage.md#review-packs). Reply `go` | It checks CI, merges into `main` and cleans up the branches and worktrees its agents created (in an ADE, through the ADE), never the one your session runs in. The feature is done |
 
 - **`[plan, merge]` (default):** you check what gets built and how it's cut before any code is written, then see the finished feature. It catches wrong guesses about the product early, which matters most with models that don't ask questions (see [run 4](../../runs/2026-10-14-receipt-scanner-cheap-models.md)).
