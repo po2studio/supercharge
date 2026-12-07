@@ -47,7 +47,6 @@ Then ask: **does this change the architecture?** If so, decide it before slicing
 ## Slices
 
 - Each slice is vertical: it works end to end and delivers something observable.
-- A marked guarantee gets a spike in slice 1 with a stated fallback, or stays the weaker form.
 - Settle in the feature doc any rule several slices share (how a value is parsed, shown or checked), asking as below, so parallel slices don't each invent their own.
 - Of two equally vertical cuts, take the one that lets more slices be built together; never make a slice a layer (only the schema, only the API) to free up another.
 - With a core flow added or changed and no end-to-end harness (as `build-slice` defines it), the first slice touching a core flow sets it up and records how to run it in `AGENTS.md`: put that in its criteria.

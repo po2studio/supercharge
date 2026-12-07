@@ -102,7 +102,7 @@ WORD_BUDGETS = {
     "build-slice": 1571,
     "drive-feature": 920,
     "living-docs": 557,
-    "supercharge": 1213,
+    "supercharge": 1194,
 }
 for skill in sorted(root.glob("skills/*/SKILL.md")):
     name, words = skill.parent.name, len(skill.read_text().split())
