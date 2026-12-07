@@ -12,7 +12,7 @@ One more key is optional and never written by `supercharge`: `brain:`, the outsi
 
 ## `issues`
 
-Where a feature's issue lives: `github`, another tracker your agent can reach, or `none`. With `none` there is no issue: the slice checklist stays in the spec, and you start the build with `/drive-feature <spec>`.
+Where a feature's issue lives: `github`, another tracker your agent can reach, or `none`. With `none` there is no issue: the slice checklist stays in the spec, and you start the build with `/drive-feature` and the spec's path and branch.
 
 ## `docs`
 

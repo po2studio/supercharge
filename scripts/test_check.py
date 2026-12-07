@@ -138,7 +138,7 @@ class BrainIsShortAndSimple(unittest.TestCase):
         skill = "---\nname: build-slice\ndescription: Builds.\n---\n\n"
         roles = skill + "Start a fresh builder. Issues live on GitHub. With the `brain` skill installed, search it.\n"
         self.assertEqual(check_tree({"skills/build-slice/SKILL.md": roles}), (0, "ok\n"))
-        for word in ("omp", "Claude Code", "Orca", "sonnet", "Kimi K3.1 Pro", "`gh`"):
+        for word in ("omp", "Claude Code", "Orca", "sonnet", "Kimi K3.1 Pro", "Qwen4-Max", "`gh`"):
             code, out = check_tree({"skills/build-slice/SKILL.md": skill + f"Use {word} here.\n"})
             self.assertEqual(code, 1, word)
             self.assertIn("skills/build-slice/SKILL.md: names", out)
@@ -146,6 +146,9 @@ class BrainIsShortAndSimple(unittest.TestCase):
         code, out = check_tree({"skills/build-slice/SKILL.md": skill, "skills/build-slice/reference/notes.md": "Ask Orca.\n"})
         self.assertEqual(code, 1)
         self.assertIn("skills/build-slice/reference/notes.md: names orca", out)
+        code, out = check_tree({"skills/build-slice/SKILL.md": skill, "skills/build-slice/reference/notes.txt": "Ask Orca.\n"})
+        self.assertEqual(code, 1)
+        self.assertIn("skills/build-slice/reference/notes.txt: names orca", out)
 
     def test_no_doc_describes_what_was_removed(self):
         for word in ("brain check", "--terms", "BRAIN.md", "/brain refresh", "ship step"):

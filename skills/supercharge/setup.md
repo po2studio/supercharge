@@ -1,6 +1,6 @@
 # Setting a project up
 
-Write the settings block and the docs below, then stop: ask the human to check them, with your questions in the same message, each with your default, and say that `go` starts the plan. Ask only what you can't find out: the business, the intent, the rules that matter.
+Write the settings block and the docs below, then stop: ask the human to check them, with your questions in the same message, each with your default, and say what `go` does. Ask only what you can't find out: the business, the intent, the rules that matter.
 
 Keep every doc short, and true today. Plans and history live in specs, ADRs and git.
 

@@ -8,11 +8,13 @@ Claude Code needs v2.1.283 or later, where auto mode is the starting permission 
 
 ## Plan
 
-Run `/supercharge <request>`, from one line to a full write-up, for example `/supercharge export a month's receipts as a CSV`. A tiny change (small, obvious and low-risk) skips everything below: the agent makes it on the spot, tests first, with no spec, issue or subagents, and opens a PR for your `go`.
+Run `/supercharge <request>`, from one line to a full write-up, for example `/supercharge export a month's receipts as a CSV`.
 
 The first time in a project, it reads the code and writes `AGENTS.md` (with the [settings](config.md)) and the docs: `PRODUCT.md`, `ARCHITECTURE.md`, and `BUSINESS.md` and `DESIGN.md` only when there is something to say. It stops for you to check them. What you write in them is binding.
 
-Then it plans:
+A tiny change (small, obvious and low-risk) skips the plan: the agent makes it on the spot, tests first, with no spec, issue or subagents, and opens a PR for your `go`.
+
+Otherwise it plans:
 
 - **A spec** in `docs/features/`: why, what changes, acceptance criteria you can observe, and what's out of scope.
 - **Slices:** each works end to end and shows something, and has its own acceptance criteria. The plan marks which can be built in parallel.

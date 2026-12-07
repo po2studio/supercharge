@@ -94,13 +94,13 @@ if pins.exists():
                     f"skills/brain/SKILL.md: description says {stated.group(1)} MB, brain.json says {min(sizes) / 1e6:.0f} to {max(sizes) / 1e6:.0f} MB"
                 )
 
-# One word budget per skill folder, over all its Markdown: its count when written plus at most 10%, so a skill
-# stays as short as it was made. A new skill needs a budget here, and raising one is a visible change in a diff.
+# One word budget per skill folder, over all its Markdown, so a skill stays as short as it was made. The three
+# workflow skills' budgets add up to 1,500 ([feature 0006]). Raising one is a visible change in a diff.
 WORD_BUDGETS = {
     "brain": 500,
     "build-slice": 300,
     "drive-feature": 510,
-    "supercharge": 700,
+    "supercharge": 690,
 }
 for folder in sorted(skill.parent for skill in root.glob("skills/*/SKILL.md")):
     name, words = folder.name, sum(len(doc.read_text().split()) for doc in folder.rglob("*.md"))
@@ -109,10 +109,10 @@ for folder in sorted(skill.parent for skill in root.glob("skills/*/SKILL.md")):
     elif words > WORD_BUDGETS[name]:
         errors.append(f"skills/{name}: {words} words, over its budget of {WORD_BUDGETS[name]}")
 # The workflow skills name roles, never a harness, ADE or model the README and the guide name ([ADR 0009]).
-NAMED = r"\b(omp|claude|codex|orca|sonnet|opus|haiku|gpt|gemini|muse|kimi|glm|qwen|deepseek|gh)\b"
+NAMED = r"\b(omp|claude|codex|orca|sonnet|opus|haiku|fable|mythos|gpt|gemini|muse|kimi|glm|qwen|deepseek|gh)(?![a-z])"
 for name in ("supercharge", "drive-feature", "build-slice"):
-    for doc in sorted((root / "skills" / name).rglob("*.md")):
-        for word in sorted({found.lower() for found in re.findall(NAMED, doc.read_text(), re.I)}):
+    for doc in sorted(f for f in (root / "skills" / name).rglob("*") if f.is_file()):
+        for word in sorted({found.lower() for found in re.findall(NAMED, doc.read_text(errors="ignore"), re.I)}):
             errors.append(f"{doc.relative_to(root)}: names {word}; a workflow skill names roles, not tools or models")
 
 # What ADR 0005 removed is named nowhere that describes today (ADRs and feature docs are history).

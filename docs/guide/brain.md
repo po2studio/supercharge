@@ -33,7 +33,7 @@ The index is one SQLite file per source under `~/.cache/supercharge/index/<sourc
 
 `update: true` on a source means agents keep its documents true. When the binary is already downloaded (this step never downloads it), after your `go` and after every merge into `main`, a builder subagent searches those sources for the documents your answers or the shipped work make untrue and edits them in place, appending one line under a `## History` heading: the date, what changed and where it was decided. In a git repo it commits and pushes to the default branch; elsewhere it just saves. It edits Markdown and plain text only: an out-of-date Word file, PDF or spreadsheet is reported, never edited, and the project's own docs change through PRs as before. A decision no document covers, and that a future agent would undo or ask about, becomes a new document in the first `update: true` source. Writing `update: true` is the consent: nothing is asked first.
 
-When a feature's PR merges, `drive-feature` runs this step.
+When a feature's PR merges, `drive-feature` runs this step. A tiny change doesn't, so ask for it then.
 
 When such a source is a GitHub repo, the workflow the skill adds publishes its index as a release asset on every push to the default branch, so another machine pulls it with `gh` and embeds only what differs ([the measurements](https://github.com/po2studio/supercharge/blob/36eee07a67ca0f7e0c63fc47e3ce96835f0cfa04/runs/2026-11-22-brain-shared-index.md)). Without `gh` or a match, it builds the index itself.
 
