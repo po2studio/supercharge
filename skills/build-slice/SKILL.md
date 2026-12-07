@@ -13,7 +13,7 @@ Build this slice, and only this slice, so it works end to end. Read the spec fir
 2. Build with TDD until they pass.
 3. Every core user flow, in `PRODUCT.md` or added by this slice, needs an end-to-end test through the surface the user uses (a browser for a UI). Keep an acceptance test that is one.
 4. Delete the other acceptance tests, which pin details later slices may change. Keep the unit tests.
-5. Keep "How to review" in `AGENTS.md` true: one command starts the project with sample data and a test login, on fakes of the external services.
+5. Keep "How to review" in `AGENTS.md` true: one command starts the project with sample data and a test login.
 
 ## Report
 
@@ -25,4 +25,5 @@ You get one review. Fix its findings in one pass; if one is wrong, say why and w
 
 - Ask the orchestrator when a wrong guess would record wrong data or be hard to undo. Otherwise decide, and report the assumption.
 - With the `brain` skill installed, search it before you ask or assume.
+- Tests never call a real external service.
 - Report what you checked, not what you suspect.

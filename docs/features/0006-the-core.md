@@ -75,7 +75,7 @@ Added by the owner on 2026-12-07, after reading the first draft:
 
 Decided without asking:
 - Specs stay in `docs/features/`: one folder, and nothing to move in projects already set up.
-- The plan leaves these out, and each is kept as a line or a clause because an agent would get it wrong without it: the spec and ADR paths; the ADR's four parts; questions in one batch with defaults; what a stop says; the tick that lets a new session resume; relaying a builder's question; a plan change mid-build; "no findings" as a valid result; unfixed findings listed in the PR; end-to-end tests through the surface the user uses; fakes for external services; the builder keeping "How to review" true; the login in the chat only; cleanup on `go`.
+- The plan leaves these out, and each is kept as a line or a clause because an agent would get it wrong without it: the spec and ADR paths; the ADR's four parts; questions in one batch with defaults; what a stop says; the tick that lets a new session resume; relaying a builder's question; a plan change mid-build; "no findings" as a valid result; unfixed findings listed in the PR; end-to-end tests through the surface the user uses; tests never calling a real external service; the builder keeping "How to review" true; the login in the chat only; cleanup on `go`.
 
 ## Slices
 
