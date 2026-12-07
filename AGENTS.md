@@ -27,4 +27,5 @@ For `brain/` (CI runs these when `brain/` changes; the first build needs `curl` 
 ```yaml
 issues: github               # github, another tracker, or none
 docs: docs                   # folder for the docs, specs and ADRs
+ci_budget: 5m                # how long CI may take
 ```

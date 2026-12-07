@@ -55,7 +55,7 @@ Run `/supercharge <request>` in your project. The first time, it writes `AGENTS.
 2. **Build.** Start the issue in a fresh session, or run `/drive-feature <issue URL>`. Each slice gets its own builder, in parallel where the plan allows, and one review.
 3. **Test.** You get one PR, with testing steps on a preview or a dev server, sample data and a login. `go` merges it.
 
-Every stop tells you what to check and what `go` does. You never merge anything yourself. A tiny change skips the plan and comes as a PR. See the [usage guide](docs/guide/usage.md).
+Every stop tells you what to check and what `go` does. A tiny change skips the plan and comes as a PR. See the [usage guide](docs/guide/usage.md).
 
 ## How it works
 
@@ -68,7 +68,7 @@ flowchart LR
     E --> F["Your go"]
 ```
 
-The skills name roles, not tools: a builder per slice, a reviewer on a different model, a worktree each. Your harness and ADE supply them. The two [settings](docs/guide/config.md) say where issues and docs live.
+The skills name roles, not tools: a builder per slice, a reviewer on a different model, a worktree each. Your harness and ADE supply them. Three [settings](docs/guide/config.md): where issues and docs live, and how long CI may take.
 
 ## Model stacks
 
@@ -144,7 +144,7 @@ Optional. `/brain <question>` answers from your project's docs and any folders y
 ## More docs
 
 - [Usage](docs/guide/usage.md): setup, planning, building, testing
-- [Config](docs/guide/config.md): `issues`, `docs`
+- [Config](docs/guide/config.md): `issues`, `docs`, `ci_budget`
 - [Models](docs/guide/models.md): the jobs, the evidence from [`runs/`](runs/), prices
 - [Brain](docs/guide/brain.md): setup, sources, the update step, the CLI
 

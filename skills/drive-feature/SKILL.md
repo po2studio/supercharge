@@ -28,7 +28,7 @@ Pass the findings to the builder as they are. It fixes them once, or says why on
 When every slice is merged:
 
 1. Update the docs the feature made untrue, from the builders' reports, which are also in their merge commits.
-2. Open one PR from the feature branch. Its description says what shipped, the assumptions made, and the findings not fixed, each with its reason.
+2. Open one PR from the feature branch. Its description says what shipped, the assumptions made, and the findings not fixed, each with its reason. If its CI takes longer than `ci_budget` in `AGENTS.md`, open an issue to speed CI up, unless one is open.
 3. Give the human numbered testing steps from the acceptance criteria, each with what they should see, on a preview or a dev server you started, with sample data and a login ready. The login goes in the chat only, never in the repo or the PR.
 4. Stop: say what to check and what `go` does. On `go`, merge the PR and remove the branches and worktrees this run created.
 

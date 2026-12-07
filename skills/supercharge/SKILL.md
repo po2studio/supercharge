@@ -14,6 +14,7 @@ A `## Supercharge` block in `AGENTS.md`:
 ```yaml
 issues: github    # github, another tracker, or none
 docs: docs        # folder for the docs, specs and ADRs
+ci_budget: 5m    # how long CI may take
 ```
 
 `docs/` below means that folder. A missing key takes the value above. No block? Set the project up first, as `setup.md` beside this file says.

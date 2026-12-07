@@ -38,7 +38,7 @@ When every slice is merged, the session updates the docs the feature made untrue
 - **A place to try it:** a preview, or a dev server it started, with sample data.
 - **A login,** in the chat only, never in the repo or the PR.
 
-The PR says what shipped, the assumptions made, and any review finding that wasn't fixed, with the reason. Reply `go`: it merges the PR and removes the branches and worktrees it created. You never merge anything yourself.
+The PR says what shipped, the assumptions made, and any review finding that wasn't fixed, with the reason. If its CI took longer than [`ci_budget`](config.md#ci_budget), the session opens an issue to speed it up. Reply `go`: it merges the PR and removes the branches and worktrees it created. You never merge anything yourself.
 
 ## The issue
 

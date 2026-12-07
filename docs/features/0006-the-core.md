@@ -43,7 +43,7 @@ The workflow skills are written again from the owner's plan below, with nothing 
 ## Acceptance criteria
 1. There are three workflow skills, one per role: `supercharge` (setup and plan), `drive-feature` (drive, review, hand over) and `build-slice` (build). `living-docs` and `adr` are gone, and `brain` is unchanged.
 2. The skills say each step of the plan's flow and each of its five rules, in the skill of the role that acts on it.
-3. The settings block the skills write has `issues` and `docs` and nothing else. No skill reads `risk`, `approve` or `ci_budget`.
+3. The settings block the skills write has `issues`, `docs` and `ci_budget` and nothing else. No skill reads `risk` or `approve`.
 4. No file in the three skills names the brain, or a harness, an ADE or a model that this repo's README and guide name, and `python3 scripts/check.py` fails when one does.
 5. The three skills' Markdown, templates included, is at most 1,500 words (4,595 before), and `scripts/check.py` holds a budget for each skill folder.
 6. PRODUCT, ARCHITECTURE, the guide, the README (at most 900 words, with the six stacks) and `AGENTS.md` describe this, and none still describes `risk`, `approve`, the ticket route, a PR per slice, or the `living-docs` and `adr` skills as current.
@@ -67,6 +67,7 @@ Added by the owner on 2026-12-07, after reading the first draft:
 - Triage is worth keeping for tiny changes only: they are just made, in the session. Subagents are overkill for them. This brings back the direct route the plan left out, without its builder and reviewer.
 - The stops are the plan and the merge; anything else stops only when the human's input is needed.
 - A missing settings key takes its default, so a block from an earlier version works without `issues`.
+- `ci_budget` stays: an issue whenever CI goes over it was genuinely useful. With one PR per feature, `drive-feature` checks it at hand-over.
 
 Decided without asking:
 - Specs stay in `docs/features/`: one folder, and nothing to move in projects already set up.

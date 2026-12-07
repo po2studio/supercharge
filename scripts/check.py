@@ -99,7 +99,7 @@ if pins.exists():
 WORD_BUDGETS = {
     "brain": 500,
     "build-slice": 295,
-    "drive-feature": 485,
+    "drive-feature": 510,
     "supercharge": 700,
 }
 for folder in sorted(skill.parent for skill in root.glob("skills/*/SKILL.md")):
