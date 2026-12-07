@@ -47,7 +47,6 @@ Then ask: **does this change the architecture?** If so, decide it before slicing
 ## Slices
 
 - Each slice is vertical: it works end to end and delivers something observable.
-- A marked guarantee gets a spike in slice 1 with a stated fallback, or stays the weaker form.
 - Settle in the feature doc any rule several slices share (how a value is parsed, shown or checked), asking as below, so parallel slices don't each invent their own.
 - Of two equally vertical cuts, take the one that lets more slices be built together; never make a slice a layer (only the schema, only the API) to free up another.
 - With a core flow added or changed and no end-to-end harness (as `build-slice` defines it), the first slice touching a core flow sets it up and records how to run it in `AGENTS.md`: put that in its criteria.
@@ -69,7 +68,7 @@ Once the plan is final (after `go` at any `spec` or `plan` stop), create the iss
 - What the human wrote is binding; fill only the gaps.
 - Ask about business rules the docs don't settle (what gets recorded, money, who can do what, what users see) only as far as `risk` says, the feature's own where its doc sets one: `low`, when you can't go on without an answer; `medium`, where a wrong guess records wrong data or is hard to undo; `high`, any rule that isn't written down. Never guess silently: whatever you don't ask goes in the doc as an assumption.
 - With `brain` installed, follow its "Before asking" and "Update step"; if its binary isn't cached, say once per request, in the first message the human gets anyway (never add one), that search is off and `/brain` turns it on; never ask for or wait on the download.
-- Decide technical questions yourself and record them in the doc. Architecture, and anything that commits outside the codebase (a new service, cost, data leaving the system), goes in a `proposed` ADR, and accepting it is one of the questions in the batch.
+- Decide technical questions yourself and record them in the doc. Architecture, new external services, costs, licenses and data leaving the system go in a `proposed` ADR, and accepting it is one of the questions in the batch.
 - Ask in one batch, each question with your default; `go` accepts them all. A brainstorm is the exception. If `approve` includes `spec` or `plan`, put the questions in that stop instead of stopping twice.
 - Read `approve` from `AGENTS.md` when you get there; the human may have changed it. With `spec`, stop once the deliverables and acceptance criteria are written, before slicing. With `plan`, stop once the slices are planned, before building. At a stop, say exactly what to do, what to check, and what happens after ("reply `go` and I'll …").
 - A ticket is built by `build-slice`, given the issue URL, as for the direct route (`build-slice`, "Starting a builder"). A feature isn't: once its doc is on `main`, end the session with a stop that gives each feature issue and says to start it from your ADE (or `/drive-feature <its URL>`; with no tracker, its feature doc) in a fresh session.
