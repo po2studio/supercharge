@@ -8,7 +8,7 @@ Claude Code needs v2.1.283 or later, where auto mode is the starting permission 
 
 ## Plan
 
-Run `/supercharge <request>`, from one line to a full write-up, for example `/supercharge export a month's receipts as a CSV`. Supercharge is for work worth a plan. For a small change, ask your agent as usual.
+Run `/supercharge <request>`, from one line to a full write-up, for example `/supercharge export a month's receipts as a CSV`. A tiny change (small, obvious and low-risk) skips everything below: the agent makes it on the spot, tests first, with no spec, issue or subagents, and opens a PR for your `go`.
 
 The first time in a project, it reads the code and writes `AGENTS.md` (with the [settings](config.md)) and the docs: `PRODUCT.md`, `ARCHITECTURE.md`, and `BUSINESS.md` and `DESIGN.md` only when there is something to say. It stops for you to check them. What you write in them is binding.
 
@@ -28,7 +28,7 @@ Start the issue from your ADE, or run `/drive-feature <issue URL>`, in a fresh s
 - **One review per slice,** by a reviewer with a fresh context, on a different model where your harness has one. A finding names the acceptance criterion it breaks, or the way a user loses data or gets stuck. The builder fixes the findings once, or says why one is wrong, and then the orchestrator decides. There is no second review.
 - **The slice is merged** into the feature branch and ticked on the issue, or in the spec. If the session ends, a fresh one resumes from the unticked slices.
 
-A builder's question comes to you through the session, and the other slices keep going. To change the plan mid-build, tell the session: it updates the spec and tells the builders it affects.
+A builder's question comes to you through the session, and the other slices keep going. Otherwise the build doesn't stop until the PR; to stop more often, say so in the request, for example "stop after each slice". To change the plan mid-build, tell the session: it updates the spec and tells the builders it affects.
 
 ## Test
 

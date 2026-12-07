@@ -46,8 +46,9 @@ The workflow skills are written again from the owner's plan below, with nothing 
 3. The settings block the skills write has `issues` and `docs` and nothing else. No skill reads `risk`, `approve` or `ci_budget`.
 4. No file in the three skills names the brain, or a harness, an ADE or a model that this repo's README and guide name, and `python3 scripts/check.py` fails when one does.
 5. The three skills' Markdown, templates included, is at most 1,500 words (4,595 before), and `scripts/check.py` holds a budget for each skill folder.
-6. PRODUCT, ARCHITECTURE, the guide, the README (at most 900 words, with the six stacks) and `AGENTS.md` describe this, and none still describes `risk`, `approve`, the direct or ticket routes, a PR per slice, or the `living-docs` and `adr` skills as current.
+6. PRODUCT, ARCHITECTURE, the guide, the README (at most 900 words, with the six stacks) and `AGENTS.md` describe this, and none still describes `risk`, `approve`, the ticket route, a PR per slice, or the `living-docs` and `adr` skills as current.
 7. `python3 scripts/check.py` and `python3 -m unittest scripts/test_check.py` pass.
+8. A tiny change (small, obvious and low-risk) is made by `supercharge` in the session, tests first, with no spec, issue or subagents, and ends in a PR the human approves.
 
 ## Out of scope
 - The `brain` skill, the `brain/` crate and its guide, beyond sentences the change made untrue.
@@ -61,6 +62,11 @@ Agreed by the owner on 2026-12-07 ([ADR 0009](../adr/0009-the-core-three-skills-
 - One PR per feature: the spec and ADRs go on the feature branch, and there are no slice PRs.
 - The orchestrator passes the reviewer's findings on as they are.
 - The rewrite is done in the planning session as one slice and one PR, with one independent review.
+
+Added by the owner on 2026-12-07, after reading the first draft:
+- Triage is worth keeping for tiny changes only: they are just made, in the session. Subagents are overkill for them. This brings back the direct route the plan left out, without its builder and reviewer.
+- The stops are the plan and the merge; anything else stops only when the human's input is needed.
+- A missing settings key takes its default, so a block from an earlier version works without `issues`.
 
 Decided without asking:
 - Specs stay in `docs/features/`: one folder, and nothing to move in projects already set up.

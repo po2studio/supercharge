@@ -16,8 +16,9 @@ Flows 1 and 2 have no automated end-to-end test: skill text has no runtime. A re
 
 ## Rules
 
-- **Settings:** `issues` (`github`, another tracker, or `none`, which keeps the slice checklist in the spec) and `docs` (the folder for the docs, specs and ADRs), in the `## Supercharge` block of a project's `AGENTS.md`. See [Config](guide/config.md). The optional `brain:` key (a list of outside folders to read beside the project's docs, each with an optional `update: true`) is never asked for, and no skill writes it: `/brain` says which lines to add.
-- **The human acts at three stops:** the docs at setup, the plan with its ADRs, and the final PR. Each stop says what to check and what `go` does. The agent merges; the human never does.
+- **Settings:** `issues` (`github`, another tracker, or `none`, which keeps the slice checklist in the spec) and `docs` (the folder for the docs, specs and ADRs), in the `## Supercharge` block of a project's `AGENTS.md`. A missing key takes its default. See [Config](guide/config.md). The optional `brain:` key (a list of outside folders to read beside the project's docs, each with an optional `update: true`) is never asked for, and no skill writes it: `/brain` says which lines to add.
+- **The human acts at three stops:** the docs at setup, the plan with its ADRs, and the final PR. Otherwise an agent stops only when it needs the human's answer. Each stop says what to check and what `go` does. The agent merges; the human never does.
+- **A tiny change skips the plan.** Small, obvious and low-risk: `supercharge` makes it in the session, tests first, with no spec, issue or subagents, updates any doc it makes untrue, and opens a PR for the human's `go`.
 - **What the human wrote is binding.**
 - **Ask when a wrong guess would record wrong data or be hard to undo.** Otherwise the agent decides and writes the assumption down: the planner in the spec, a builder in its report. Questions come in one batch, each with a default.
 - **A slice works end to end and shows something.**

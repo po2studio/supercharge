@@ -19,4 +19,4 @@ Where the docs, specs and ADRs live; every `docs/` path in the skills means this
 
 ## What isn't a setting
 
-The stops are fixed: you check the docs at setup, approve the plan and its ADRs, and test the final PR. There is no risk level: the agent asks where a wrong guess would record wrong data or be hard to undo, and decides the rest. A block written by an earlier version may still have `risk`, `approve` or `ci_budget`. They are ignored, and you can delete them.
+The stops are fixed: you check the docs at setup, approve the plan and its ADRs, and test the final PR. Otherwise the agent stops only when it needs your answer. There is no risk level: it asks where a wrong guess would record wrong data or be hard to undo, and decides the rest. A block written by an earlier version may still have `risk`, `approve` or `ci_budget`: they are ignored, and you can delete them. It has no `issues` key either, and a missing key takes its default, here `github`.

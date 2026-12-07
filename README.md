@@ -55,7 +55,7 @@ Run `/supercharge <request>` in your project. The first time, it writes `AGENTS.
 2. **Build.** Start the issue in a fresh session, or run `/drive-feature <issue URL>`. Each slice gets its own builder, in parallel where the plan allows, and one review.
 3. **Test.** You get one PR, with testing steps on a preview or a dev server, sample data and a login. `go` merges it.
 
-Every stop tells you what to check and what `go` does. You never merge anything yourself. A small change needs no plan: ask your agent as usual. See the [usage guide](docs/guide/usage.md).
+Every stop tells you what to check and what `go` does. You never merge anything yourself. A tiny change skips the plan and comes as a PR. See the [usage guide](docs/guide/usage.md).
 
 ## How it works
 

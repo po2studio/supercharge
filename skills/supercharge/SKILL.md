@@ -1,11 +1,11 @@
 ---
 name: supercharge
-description: Plans a feature from a request. Use when the human runs /supercharge or asks to plan a feature, a change or a fix. Sets the project's docs up on first use, then writes a spec cut into slices and opens one issue to build it from.
+description: Plans a feature from a request. Use when the human runs /supercharge or asks to plan a feature, a change or a fix. Sets the project's docs up on first use, then writes a spec cut into slices and opens one issue to build it from. A tiny change it makes itself.
 ---
 
 # supercharge
 
-Turn the request into a plan the human approves. Write no code.
+Turn the request into a plan the human approves. Write no code, except for a tiny change.
 
 ## Settings
 
@@ -16,7 +16,11 @@ issues: github    # github, another tracker, or none
 docs: docs        # folder for the docs, specs and ADRs
 ```
 
-`docs/` below means that folder. No block? Set the project up first, as `setup.md` beside this file says.
+`docs/` below means that folder. A missing key takes the value above. No block? Set the project up first, as `setup.md` beside this file says.
+
+## Tiny change
+
+Small, obvious and low-risk? Skip the plan. Make the change here, tests first, with no spec, issue or subagents. Update any doc it makes untrue, open a PR, and stop for the human's `go`; then merge it.
 
 ## Plan
 
