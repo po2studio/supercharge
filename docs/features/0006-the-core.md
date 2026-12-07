@@ -1,0 +1,73 @@
+# 0006: The core, written again from scratch
+
+Issue: none; the owner asked for it in the session, 2026-12-07.
+
+## Why
+As one issue after another was fixed, the edge cases built up. The skills are now big enough that they work worse than they did at the start: humans don't read them through, and models start ignoring parts of them.
+
+## What changes
+The workflow skills are written again from the owner's plan below, with nothing carried over that the plan doesn't say or an agent wouldn't get wrong without. A human can read all of it quickly.
+
+### The owner's plan
+
+**Entry point.** `/supercharge <request>`. On first use in a project it writes the settings and the docs below, and asks the human to check them. After that it plans.
+
+**Settings (in AGENTS.md).**
+- `issues`: where issues live (`github`, another tracker, or `none`, which keeps the slice checklist in the spec).
+- `docs`: the folder for the docs, specs and ADRs.
+
+**Docs.** Short, and true today. Plans and history live in specs, ADRs and git.
+- `AGENTS.md`: how to run, test and review; the settings.
+- `PRODUCT.md`: what it does, for whom, and the core user flows.
+- `ARCHITECTURE.md`: how it's built, and the external services.
+- `BUSINESS.md`, `DESIGN.md`: only when there is something to say.
+
+**Flow.**
+1. **Plan.** Turn the request into a feature spec: why, what changes, acceptance criteria, out of scope. Cut it into vertical slices, each with its own acceptance criteria, and mark which can be built in parallel. Hard-to-reverse decisions become ADRs, and the human signs off on each. Open one issue a human can read, with a link to the spec and the slice checklist. The human approves the plan.
+2. **Drive.** Started from the issue, in a fresh session. Starts a builder per slice, in parallel where marked. Writes no code and reads no diffs.
+3. **Build.** Write the slice's acceptance tests first and see them fail. Build with TDD until they pass. Delete the acceptance tests, keep the unit tests, and make sure every core user flow has an end-to-end test. Report to the orchestrator.
+4. **Review.** One reviewer with a fresh context, on a different model where the harness has one, checks the code against the acceptance criteria. A finding names the criterion it breaks or the way a user loses data or gets stuck. The builder fixes once. There is no second review. The orchestrator settles disputes only.
+5. **Hand over.** When every slice is merged: update the docs the change made untrue, open one PR, and give testing steps with a preview or dev server, a login and sample data ready. The human tests and says go.
+
+**Rules that always hold.**
+- What the human wrote is binding.
+- Ask when a wrong guess would record wrong data or be hard to undo. Otherwise decide, and write the assumption down.
+- A slice works end to end and shows something.
+- An accepted ADR is never edited, only superseded.
+- Report what was checked, not what is suspected.
+
+**Harnesses and ADEs.** The skills name roles, never tools or models: a fresh subagent, a different model, a worktree per builder. Each harness does these its own way. Where an ADE has its own skill for worktrees or sessions, use that; otherwise use the harness's.
+
+**Left out on purpose.** Risk levels, the direct and ticket routes, the brain, run write-ups, and any line that names a specific harness, ADE or model.
+
+## Acceptance criteria
+1. There are three workflow skills, one per role: `supercharge` (setup and plan), `drive-feature` (drive, review, hand over) and `build-slice` (build). `living-docs` and `adr` are gone, and `brain` is unchanged.
+2. The skills say each step of the plan's flow and each of its five rules, in the skill of the role that acts on it.
+3. The settings block the skills write has `issues` and `docs` and nothing else. No skill reads `risk`, `approve` or `ci_budget`.
+4. No file in the three skills names the brain, or a harness, an ADE or a model that this repo's README and guide name, and `python3 scripts/check.py` fails when one does.
+5. The three skills' Markdown, templates included, is at most 1,500 words (4,595 before), and `scripts/check.py` holds a budget for each skill folder.
+6. PRODUCT, ARCHITECTURE, the guide, the README (at most 900 words, with the six stacks) and `AGENTS.md` describe this, and none still describes `risk`, `approve`, the direct or ticket routes, a PR per slice, or the `living-docs` and `adr` skills as current.
+7. `python3 scripts/check.py` and `python3 -m unittest scripts/test_check.py` pass.
+
+## Out of scope
+- The `brain` skill, the `brain/` crate and its guide, beyond sentences the change made untrue.
+- The model stacks.
+- Moving old projects' settings: an old block's extra keys are ignored.
+
+## Assumptions
+Agreed by the owner on 2026-12-07 ([ADR 0009](../adr/0009-the-core-three-skills-by-role.md)):
+- `supercharge` runs when asked, not on every change in a set-up project.
+- Three skills; setup and the ADR format live in `supercharge`.
+- One PR per feature: the spec and ADRs go on the feature branch, and there are no slice PRs.
+- The orchestrator passes the reviewer's findings on as they are.
+- The rewrite is done in the planning session as one slice and one PR, with one independent review.
+
+Decided without asking:
+- Specs stay in `docs/features/`: one folder, and nothing to move in projects already set up.
+- The plan leaves these out, and each is kept as a line or a clause because an agent would get it wrong without it: the spec and ADR paths; the ADR's four parts; questions in one batch with defaults; what a stop says; the tick that lets a new session resume; relaying a builder's question; a plan change mid-build; "no findings" as a valid result; unfixed findings listed in the PR; end-to-end tests through the surface the user uses; fakes for external services; the builder keeping "How to review" true; the login in the chat only; cleanup on `go`.
+- This repo's `runs/` write-ups and the convention in `AGENTS.md` stay: no skill mentioned them.
+
+## Slices
+
+### 1: The skills, the docs and the check match the core
+The acceptance criteria above.

@@ -1,6 +1,6 @@
 # 0008: One review and one fix pass per slice
 
-Status: accepted
+Status: superseded by [0009](0009-the-core-three-skills-by-role.md)
 
 ## Context
 

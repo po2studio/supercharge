@@ -12,24 +12,29 @@
 </div>
 
 ```text
-you     /supercharge the settings title is cut off on narrow screens
+you     /supercharge export a month's receipts as a CSV
 
-agent   One ticket. One question (default in brackets):
-        wrap the title, or shorten it with an ellipsis? [wrap]
-        Plan: let the title wrap, add a test at 360px wide.
+agent   Spec 0004, three slices; 2 and 3 can be built in parallel.
+        One question (default in brackets):
+        amounts in the receipt's currency, or converted? [receipt's]
 
 you     go
 
-agent   Built tests first, run in the browser, reviewed by a different model.
-        PR #42 into main, CI green. Try it at the preview with the sample
-        data, steps below. Reply go to merge.
+agent   Issue #41 opened. Start it in a fresh session.
+
+        (in that session)
+
+agent   Three slices built tests first, each reviewed once by a
+        different model. PR #45: the dev server is running with
+        sample data, testing steps and a login below.
+        Reply go to merge.
 
 you     go
 ```
 
 ## What it is
 
-Five skills that take a request from one line to merged, tested code. You answer one batch of questions, check the plan, and say `go` at the end. The agent writes the tests, builds, runs it for real, has a different model review it, and keeps the docs true.
+Three skills that take a request from one line to tested code in one PR. You check the plan at the start, and test the result and say `go` at the end. In between, the agent builds each slice tests first, has it reviewed by a different model where there is one, and keeps the docs true.
 
 It guides how the agent works, not how it does the work, so it assumes a strong model. You can read all of it in one sitting.
 
@@ -44,26 +49,26 @@ That's the whole install: no plugin, settings or hooks, and nothing beyond `git`
 
 ## Use
 
-Start a fresh session for each request, then ask for an idea, a bug, a change or a feature. The first time in a project, run `/supercharge`: it sets up `AGENTS.md` and the docs and asks you to check them. After that it takes the lightest safe route:
+Run `/supercharge <request>` in your project. The first time, it writes `AGENTS.md` and the docs for you to check. Then:
 
-- **A small fix** is built and reviewed straight away.
-- **A ticket** gets one issue and is built the same way.
-- **A feature** gets a spec and one issue with its slices, built from a fresh session with `/drive-feature <issue URL>`.
+1. **Plan.** It writes a spec, cuts it into slices, and stops with the plan and its questions. `go` opens one issue.
+2. **Build.** Start the issue in a fresh session, or run `/drive-feature <issue URL>`. Each slice gets its own builder, in parallel where the plan allows, and one review.
+3. **Test.** You get one PR, with testing steps on a preview or a dev server, sample data and a login. `go` merges it.
 
-Every stop tells you what to check and what to reply. You never merge anything yourself: `go` does it. See the [usage guide](docs/guide/usage.md).
+Every stop tells you what to check and what `go` does. You never merge anything yourself. A small change needs no plan: ask your agent as usual. See the [usage guide](docs/guide/usage.md).
 
 ## How it works
 
 ```mermaid
 flowchart LR
-    A["Your request"] --> B["Plan<br>questions,<br>your check"]
-    B --> C["Build<br>tests first,<br>run for real"]
-    C --> D["PR<br>CI green,<br>another model reviews"]
-    D --> E["Your go"]
-    E --> F["main"]
+    A["Your request"] --> B["Plan<br>spec, slices,<br>your check"]
+    B --> C["Build<br>a builder per slice,<br>tests first"]
+    C --> D["Review<br>another model,<br>one fix pass"]
+    D --> E["One PR<br>you test"]
+    E --> F["Your go"]
 ```
 
-Each slice is its own small PR, built tests first, with a decision ledger and updated docs. Rigour scales with `risk`, and [`approve`](docs/guide/config.md) sets where you stop: by default you check the plan and say `go` to merge.
+The skills name roles, not tools: a builder per slice, a reviewer on a different model, a worktree each. Your harness and ADE supply them. The two [settings](docs/guide/config.md) say where issues and docs live.
 
 ## Model stacks
 
@@ -130,7 +135,7 @@ modelRoles:
 
 Check with `omp config get modelRoles`. `openai-codex/` is the ChatGPT subscription; with an API key use `openai/`.
 
-Claude Code has no model roles: it runs the Anthropic stack, on `sonnet` and `opus`, with the session on the model you pick. Prices, evidence and when to swap in GLM-5.4: [models guide](docs/guide/models.md).
+Claude Code has no model roles: the session runs on the model you pick, and it picks its subagents' models unless your `AGENTS.md` names them. Prices, evidence and when to swap in GLM-5.4: [models guide](docs/guide/models.md).
 
 ## The brain
 
@@ -138,8 +143,8 @@ Optional. `/brain <question>` answers from your project's docs and any folders y
 
 ## More docs
 
-- [Usage](docs/guide/usage.md): daily use, building a plan, the issue format
-- [Config](docs/guide/config.md): `risk`, `approve`, `ci_budget`, `docs`
+- [Usage](docs/guide/usage.md): setup, planning, building, testing
+- [Config](docs/guide/config.md): `issues`, `docs`
 - [Models](docs/guide/models.md): the jobs, the evidence from [`runs/`](runs/), prices
 - [Brain](docs/guide/brain.md): setup, sources, the update step, the CLI
 

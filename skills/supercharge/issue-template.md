@@ -1,11 +1,4 @@
-# Issue template
-
-The default for every issue `supercharge` creates; `docs/issue-template.md` replaces it whole. Write for a human first, short: enough to understand what is being done.
-
-## Ticket
-
-~~~md
-/build-slice <this issue's URL>
+/drive-feature <this issue's URL>
 
 ## Why
 <The problem and who has it.>
@@ -13,34 +6,8 @@ The default for every issue `supercharge` creates; `docs/issue-template.md` repl
 ## What changes
 <What is different for them once it's done.>
 
-## Acceptance criteria
-- <What someone can observe. No files or modules.>
-
-## How to check
-<What a human does to see it work.>
-
-## Out of scope
-<What this leaves alone.>
-
-## Touches
-<Screens, tables, modules, rules: for the builder.>
-~~~
-
-## Feature issue
-
-~~~md
-/drive-feature <this issue's URL>
-
-## Why
-<The problem and who has it.>
-
-## What changes
-<What is different for them once it's all done.>
-
 ## Slices
-<One item per slice, in build order: its outcome title, as in the feature doc. `drive-feature` ticks each once it's merged.>
-- [ ] <Slice outcome title>
+- [ ] <Slice outcome, in build order>
 
-## Feature doc
-<Link to docs/features/NNNN-slug.md on `main`. The doc holds the deliverables and each slice's criteria.>
-~~~
+## Spec
+<Link to the spec on the feature branch. It holds the acceptance criteria.>

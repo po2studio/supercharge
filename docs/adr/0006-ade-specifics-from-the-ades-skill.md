@@ -1,6 +1,6 @@
 # 0006: ADE specifics come from the ADE's own skill
 
-Status: accepted
+Status: superseded by [0009](0009-the-core-three-skills-by-role.md)
 
 ## Context
 

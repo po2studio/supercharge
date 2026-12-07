@@ -6,13 +6,13 @@ The [README](../../README.md#model-stacks) has six ready-made stacks. This page 
 
 There are three, and they need different things:
 
-- **Planning** (`supercharge`, `living-docs`): judgement about the business, such as which questions to ask, safe defaults, and checking facts. It uses few tokens, so use the strongest model you have. `living-docs` always runs in the session, on this model, never in a builder subagent.
-- **Building** (`build-slice`): good technical judgement. It uses most of the tokens, so this is where a cheaper model pays off. A ticket started from its issue is built in a builder subagent too, so the session's model doesn't build.
-- **Reviewing** (omp's `reviewer` agent, or a fresh subagent in Claude Code): an independent check. Always a different model from the builder, ideally from a different company. It's cheap. The session starts it, once per slice, and, on the planning model, decides which of its findings the builder fixes.
+- **Planning and orchestrating** (`supercharge`, `drive-feature`): judgement about the business, such as which questions to ask, safe defaults, and checking facts. It uses few tokens, so use the strongest model you have.
+- **Building** (`build-slice`): good technical judgement. It uses most of the tokens, so this is where a cheaper model pays off.
+- **Reviewing** (a fresh subagent): an independent check, once per slice. A different model from the builder where your harness has one, ideally from a different company. It's cheap.
 
 ## Roles in omp
 
-In omp the agent picks the agent (`task`, `reviewer`), never the model: omp's model roles set each agent's model. The session (planning and driving) runs on `default`, builders (omp's `task` agent) on `task`, the reviewer on `slow`, and small jobs (session titles) on `smol`. Set them in `~/.omp/agent/config.yml` and check with `omp config get modelRoles`.
+The skills name roles, and in omp the orchestrator picks the agent (`task` for a builder, `reviewer` for a reviewer), never the model: omp's model roles set each agent's model. The session (planning and orchestrating) runs on `default`, builders on `task`, the reviewer on `slow`, and small jobs (session titles) on `smol`. Set them in `~/.omp/agent/config.yml` and check with `omp config get modelRoles`.
 
 Without `task`, builders run on `default`; without `smol`, so do the small jobs, at the planning model's price. Keep `task` and `slow` different. On a subscription, choose by quota rather than price: a cheaper builder still saves most of it, because building uses most of the tokens.
 
@@ -20,7 +20,7 @@ Model IDs take the provider prefix omp needs: `anthropic/`, `openai-codex/` (a C
 
 ## In Claude Code
 
-There are no model roles: the session runs on the model you pick (`/model`), builders on `sonnet`, and the reviewer on a different Claude model (`opus` for a `sonnet` builder, otherwise `sonnet`). So a ticket is built on `sonnet` and reviewed by `opus`, whatever model the session runs on. That is the Anthropic stack, with its roles fixed to those aliases (`sonnet` and `opus`) rather than the exact versions the README names. The cross-company reviewer is omp-only; if no such reviewer can be started, `build-slice` stops and says so.
+There are no model roles: the session runs on the model you pick (`/model`), and it picks each subagent's model when it starts one. The skills ask only for a reviewer on a different model from the builder where there is one. To fix the models, say so in your project's `AGENTS.md`, for example "Builders run on `sonnet`, reviewers on `opus`": that is the Anthropic stack, on those aliases rather than the exact versions the README names. A reviewer from a different company is omp-only.
 
 ## Prices
 

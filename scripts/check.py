@@ -94,28 +94,26 @@ if pins.exists():
                     f"skills/brain/SKILL.md: description says {stated.group(1)} MB, brain.json says {min(sizes) / 1e6:.0f} to {max(sizes) / 1e6:.0f} MB"
                 )
 
-# One word budget per skill: its count after the audit plus at most 10%, so a skill stays as short as it was made.
-# A new skill needs a budget here, and raising one is a visible change in a diff. The brain skill stays short ([ADR 0005]).
+# One word budget per skill folder, over all its Markdown: its count when written plus at most 10%, so a skill
+# stays as short as it was made. A new skill needs a budget here, and raising one is a visible change in a diff.
 WORD_BUDGETS = {
-    "adr": 183,
     "brain": 500,
-    "build-slice": 1571,
-    "drive-feature": 920,
-    "living-docs": 557,
-    "supercharge": 1194,
+    "build-slice": 295,
+    "drive-feature": 485,
+    "supercharge": 670,
 }
-for skill in sorted(root.glob("skills/*/SKILL.md")):
-    name, words = skill.parent.name, len(skill.read_text().split())
+for folder in sorted(skill.parent for skill in root.glob("skills/*/SKILL.md")):
+    name, words = folder.name, sum(len(doc.read_text().split()) for doc in folder.rglob("*.md"))
     if name not in WORD_BUDGETS:
-        errors.append(f"{skill.relative_to(root)}: no word budget; add one to WORD_BUDGETS in scripts/check.py")
+        errors.append(f"skills/{name}: no word budget; add one to WORD_BUDGETS in scripts/check.py")
     elif words > WORD_BUDGETS[name]:
-        errors.append(f"{skill.relative_to(root)}: {words} words, over its budget of {WORD_BUDGETS[name]}")
-# The other five carry at most one line about the brain ([ADR 0005]).
-for other in ("supercharge", "build-slice", "drive-feature", "living-docs", "adr"):
-    path = root / f"skills/{other}/SKILL.md"
-    lines = [l for l in path.read_text().splitlines() if "`brain`" in l] if path.exists() else []
-    if len(lines) > 1:
-        errors.append(f"skills/{other}/SKILL.md: {len(lines)} lines about the brain, at most 1")
+        errors.append(f"skills/{name}: {words} words, over its budget of {WORD_BUDGETS[name]}")
+# The workflow skills name roles, never the brain or a harness, ADE or model the README and the guide name ([ADR 0009]).
+NAMED = r"\b(brain|omp|claude|codex|orca|sonnet|opus|haiku|gpt|gemini|muse|kimi|glm|qwen|deepseek|gh)\b"
+for name in ("supercharge", "drive-feature", "build-slice"):
+    for doc in sorted((root / "skills" / name).rglob("*.md")):
+        for word in sorted({found.lower() for found in re.findall(NAMED, doc.read_text(), re.I)}):
+            errors.append(f"{doc.relative_to(root)}: names {word}; a workflow skill names roles, not tools or models")
 
 # What ADR 0005 removed is named nowhere that describes today (ADRs, feature docs and runs are history).
 REMOVED = (

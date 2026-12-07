@@ -1,41 +1,39 @@
 ---
 name: drive-feature
-description: Build a planned feature end to end. Runs build-slice for each slice, then reports back once. Use when a feature doc or issue with slices exists and the human wants it built.
+description: Builds a planned feature from its issue. Use when the human starts a feature issue or runs /drive-feature with an issue or a spec. Starts a builder per slice, has each slice reviewed once, and hands over one PR to test.
 ---
 
 # drive-feature
 
-Don't build slices yourself.
+Get every slice of the spec built, reviewed and merged into the feature branch, then hand the human one PR to test. You hold the plan, not the code: write no code and read no diffs.
 
-`docs/` here means the folder set by `docs` in `AGENTS.md` (default `docs`).
+The issue links to the spec, on the feature branch. With `issues: none` in `AGENTS.md` you are given the spec and its branch, and the spec's checklist is the record.
 
-## How to work
+## Drive
 
-- Work on the feature's branch `feature/NNNN-short-slug`: the existing one, otherwise a new one from `main`. Before builders start, make sure it exists locally and, with a GitHub remote, there.
-- Read the feature doc and its feature issue, if any. Skip the slices that are done, as `build-slice` defines it; if none are left, go straight to the finish.
-- Build each slice with `build-slice`, in dependency order, starting its builder and reviewing it as "Starting a builder" says, its worktree based on the feature branch. Keep your own context small: take back reports and findings, never diffs. If a builder dies, resume it or start a new one from where it stopped; don't finish its slice yourself.
-- Once a slice's review has passed, tell its builder to merge it into the feature branch; once it's merged, tick it on the feature issue's checklist if it has one (reading the body again just before you edit it), release its builder so its worktree is removed (in an ADE, as `build-slice` says), and check your own checkout is still clean. Keep a worktree that isn't merged or holds uncommitted changes, and say where it is in the report.
-- Build in parallel the slices the feature doc marks as buildable together; if it doesn't mark them, only slices that share no screen, table, module or rule.
-- For "only slice N", build N and stop: no other slices, no finish. If the human gives a limit ("build 3 slices", "at most 2 at once", "one at a time"), keep to it: after that many slices stop as for `slice` below, and on `go` carry on with the next batch.
-- If `approve` includes `slice`, stop after each slice, or each batch built together, is merged into the feature branch, with `build-slice`'s review pack for each slice, except that where to try it is its order applied to the merged feature branch (the slice PR's preview if still live) and a login is given only if the account works there. Add the findings not fixed and the checks only a human can do. On `go`, start the next; if they report a problem, fix it first.
-- Stop for the human only at a step listed in `approve` (read it from `AGENTS.md` when you get there; the human may have changed it), or when a question blocks the work, including a `proposed` ADR from a builder: pass it to the human, and the answer back. When you stop, say exactly what to do, what to check, and what happens after ("reply `go` and I'll …"). Otherwise keep going: park the blocked slice and carry on with the others.
+- Start a fresh builder for each unticked slice, in the spec's order and in parallel where it marks. Each runs `build-slice` in its own worktree, on a branch from the feature branch. Where the ADE has its own skill for worktrees or sessions, use that; otherwise the harness's.
+- Relay a builder's question to the human and the answer back. Keep the other slices going meanwhile.
+- If the human changes the plan, update the spec and tell the builders it affects.
 
-## When the plan changes
+## Review
 
-If the human changes the plan during a build:
+When a builder reports its slice built, start one reviewer: a fresh context, on a different model where the harness has one. Give it the slice's acceptance criteria, the branch, and this brief:
 
-1. A changed decision is a new ADR; the old one changes only its status line.
-2. Edit the feature doc on the feature branch; it reaches `main` at the finish.
-3. Tell active builders what changed, and to merge the feature branch before they report.
-4. The builder that holds a slice the change invalidates reworks it.
+> Check the code against the acceptance criteria. A finding names the criterion it breaks, or the way a user loses data or gets stuck. Report what you checked, not what you suspect. Fix nothing. "No findings" is a valid result.
 
-## Finish
+Pass the findings to the builder as they are. It fixes them once, or says why one is wrong, and then you decide. There is no second review. The builder merges its slice into the feature branch, and you tick it on the issue, or with `issues: none` in the spec.
 
-Tick each step as you do it.
+## Hand over
 
-1. Check that every core flow the feature doc lists has a passing happy-path end-to-end test, as `build-slice` defines it. Build a missing one with `build-slice`. Flag gaps from before this feature in the report.
-2. Check that the docs describe what actually shipped: PRODUCT, ARCHITECTURE, the feature doc. Fix any drift you find in them, including drift from before this feature. Where an ADR is contradicted or made untrue, write a new one superseding it; the old one's status line is all that changes. Where docs conflict on a product rule, say which rule the code follows today, and flag it.
-3. Run `living-docs` yourself, not in a subagent, on the feature branch. Set the status to `shipped`; after that nothing updates the doc.
-4. Open one PR from the feature branch into `main`, with `Closes #N` for the feature issue if there is one and the checks only a human can do (real devices, real files) as a checklist. If `approve` includes `merge`, first make `build-slice`'s review pack for it on the merged feature branch, using the final PR's preview (not a slice PR's), else a staging site, else the local run, with steps and sample data fresh from the feature's criteria; then stop for the human's approval. Check CI is green and merge it yourself, and clean up the branches and worktrees this run created, never the worktree your own session runs in or the branch checked out there.
-5. With `brain` installed, follow its "Update step" after the final PR merges into `main`, giving it the feature doc and the merged PRs, and add its report to yours.
-6. Hand back one report: the finish checklist, ticked, with why any step didn't run; what shipped, with links; the combined decision ledger; anything flagged or parked, and the findings not fixed with their reasons; what needs human review; last, the stop. Once nothing is left, say to start a new session for the next request; the docs carry everything.
+When every slice is merged:
+
+1. Update the docs the feature made untrue, from the builders' reports, which are also in their merge commits.
+2. Open one PR from the feature branch. Its description says what shipped, the assumptions made, and the findings not fixed, each with its reason.
+3. Give the human numbered testing steps from the acceptance criteria, each with what they should see, on a preview or a dev server you started, with sample data and a login ready. The login goes in the chat only, never in the repo or the PR.
+4. Stop: say what to check and what `go` does. On `go`, merge the PR and remove the branches and worktrees this run created.
+
+## Rules
+
+- What the human wrote is binding.
+- An accepted ADR is never edited, only superseded by a new one.
+- Report what was checked, not what is suspected.

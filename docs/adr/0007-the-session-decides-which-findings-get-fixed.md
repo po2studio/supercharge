@@ -1,6 +1,6 @@
 # 0007: The session decides which review findings get fixed
 
-Status: amended by [0008](0008-one-review-one-fix-pass.md)
+Status: superseded by [0009](0009-the-core-three-skills-by-role.md)
 
 ## Context
 

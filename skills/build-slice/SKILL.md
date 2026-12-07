@@ -1,58 +1,27 @@
 ---
 name: build-slice
-description: Build one vertical slice to done. Tests first, a real end-to-end check, an independent review by a different model, a PR with green CI, and updated docs. Use for a ready-for-agent ticket, or a change handed to it by supercharge or drive-feature.
+description: Builds one slice of a planned feature, tests first. Use when drive-feature starts a builder for a slice. Writes the slice's acceptance tests, builds until they pass, and reports to the orchestrator.
 ---
 
 # build-slice
 
-Build only this slice. A feature's slice is built only when `drive-feature` runs you; otherwise say so, and stop.
+Build this slice, and only this slice, so it works end to end. Read the spec first: what's written there is binding.
 
-`docs/` here means the folder set by `docs` in `AGENTS.md` (default `docs`). With no GitHub remote, a PR is a committed local branch, "push" means commit locally, and "CI green" is the checks in `AGENTS.md` passing.
+## Build
 
-## Starting a builder
-
-If you're the session, not a subagent, hand this slice to a fresh builder subagent, not a fork (in omp a `task` subagent; in Claude Code, model `sonnet`), with its issue URL or the request, and run this skill there. Relay its questions, `proposed` ADRs, stops and the replies.
-
-The builder's orchestrator, the session or `drive-feature`, starts its one reviewer (the builder starts none) once the builder reports the slice built, its PR open and CI green: fresh, not a fork, on a different model from the builder, given the acceptance criteria, the PR (or the branch and checkout path) and the paths of the docs in the docs rule below, and told to fix nothing. In omp that's the `reviewer` agent; in Claude Code `opus` for a `sonnet` builder, otherwise `sonnet`. Tell it what goes to the builder: "a finding that breaks an acceptance criterion, a written rule (`AGENTS.md`, PRODUCT, ARCHITECTURE, an ADR, the feature doc) or a doc the diff made untrue; or one that, in normal use or after an ordinary failure (a crash, a restart, a network error), records wrong data, loses data or stops a user finishing a core flow. A path that needs a rare timing window, unusual hand edits or data that doesn't exist yet is a note." Name what each finding breaks, where, how to see it and what happens then; anything else is a note, and "no findings" is a valid result.
-
-The orchestrator holds the plan, the criteria and the human's words, not the code: it takes back findings and notes, never the diff, and fixes nothing. It sends the builder, once, the findings that meet that rule; the builder fixes them in one pass and pushes, or says once why one is wrong, and the orchestrator decides. No second reviewer: the review has passed when there's nothing to send, or the fixes are pushed and CI is green on the pushed head; a fix that can't get CI green in three tries stops for the human. Nothing merges, and no `slice` or `merge` stop comes, before then. Then the orchestrator tells the builder to go on, and lists every finding not fixed and the notes, each with its reason, in the stop or the report.
-
-In an ADE that manages worktrees and has its own skill for them (Orca's `orca-cli`), found by asking its CLI as that skill says, not the environment (a missing CLI or a failing check means outside), make each builder's worktree through that skill, as a child of the session's workspace, from the PR's target branch, without switching the human's view; point the builder at its path, and once its work is merged remove the worktree through the ADE, never the session's own. Elsewhere use the harness's isolation (`task` isolation in omp; `isolation: "worktree"` in Claude Code).
-
-## Done means
-
-- The real thing works end to end, through the surface users use (for a UI, a browser: omp's `browser` tool, or in Claude Code a headless one through the project's browser test tooling, never the human's own).
-- The permanent end-to-end suite has one happy-path test per core flow in `docs/PRODUCT.md`, through that surface. A slice that adds or changes a core flow updates that flow and its test, and flags it. With no harness yet, the first slice that touches a core flow sets one up and records how to run it in `AGENTS.md`.
-- External services sit behind an interface with a fake, and everything runs offline on the fakes.
-- Somewhere to try it: the first slice with something to try, where nothing runs it yet, sets up the local run (fakes, seeded sample data, a test login) and records it in `AGENTS.md`'s "How to review" before it reports built; a hosted place is a `proposed` ADR.
-- A PR is open (omp's `github` tool; `gh` in Claude Code), with CI green, after you merge the target branch in and run the checks again. It targets the feature's branch if one exists, otherwise `main`, and your branch starts from that target, wherever your worktree started. Its description says `Closes #N` for a ticket's issue and `Part of #N` for a feature's: only the final PR closes the feature issue.
-- Update every doc the diff makes untrue (README, `AGENTS.md`, DESIGN, PRODUCT, ARCHITECTURE), and keep them short. A hard-to-reverse decision gets an ADR; a changed decision is a new ADR, and the old one's status line is all that changes. Tick the slice in the feature doc only if its feature has no issue and the doc isn't `shipped` (history: PRODUCT, ARCHITECTURE and ADRs win where it disagrees); `drive-feature` ticks the issue, and a builder never edits it.
-
-## Review pack
-
-After the review passes, make this from the code as fixed, before any `merge` stop (a PR into `main`) or `slice` stop (a feature's slice, or a batch limit `drive-feature` was given) pings the human, for the PR and the stop (under `drive-feature`, for your report):
-
-- **Where to try it**, the first that exists: this PR's preview deploy (wait until it's live); a staging site the docs name; a local run on the fakes with seeded sample data and a test login you made. Say how to get the sample data the steps use.
-- **Numbered test steps** written from the acceptance criteria, each with what the human should see; without a UI, exact commands and their real output; without a runtime, how the diff meets each criterion.
-- **A login**, in the chat stop only, when you made the account yourself; otherwise say to use their own account and stay out of it. Never put a login in a PR, issue, commit or doc.
-
-Use `AGENTS.md`'s "How to review"; when it's missing or wrong, work it out and fix it there.
-
-## How to work
-
-Read the feature doc its feature issue links to. What's written is binding.
-
-- Test first: write one acceptance test per criterion, and see it fail, which proves it can catch the bug; then test-drive the inside until they pass. Delete the acceptance tests once green, keeping the unit tests and the core-flow end-to-end tests: acceptance tests pin this slice's details, while unit tests and the core-flow tests guard against regressions.
-- A slice is done when it's ticked on its feature issue (with no tracker, in the feature doc). If it depends on one that isn't done, stop and say which to build first.
-- Make technical decisions yourself and keep a decision ledger of what you decided, in the PR description.
-- `risk` is the feature doc's when it sets one, else `AGENTS.md`'s. It sets how readily you ask about a business rule the docs and criteria don't settle, and how many edge-case tests you write. Ask as `supercharge`'s "Working with the human" says: in one batch, each question with your default, and record any rule you don't ask about as an assumption in the ledger. New external services, costs, licenses and data leaving the system stop you until the human accepts a `proposed` ADR.
-- Don't build compatibility for data, users or releases that don't exist yet.
-- If CI exceeds `ci_budget`, open an issue to speed it up, unless one is already open.
-- Report the slice built to whoever started you, and wait. Fix what you're sent in one pass, push, and once CI is green report the fix commits, or say why a finding is wrong. Merge nothing before they say the review has passed; then merge into a feature branch yourself. A PR into `main` waits for the human's approval if `approve` includes `merge`, after which you check CI is green and merge it yourself. Then delete this slice's branch and any worktree added for it (an ADE's as above) once everything in them is merged, and never the worktree your own session runs in or the branch checked out there; keep a worktree holding unmerged or uncommitted work, and say where it is in the report. At the stop, give the review pack, say exactly what to do, what to check, and what happens after ("reply `go` and I'll …").
-- With `brain` installed, follow its "Before asking" and "Update step", also before removing or reworking code whose purpose isn't clear, and note what it settles in the decision ledger.
-- Don't work around security controls (commit signing, auth, hooks). Stop and say so.
-- No substitute for a named feature replaces a fresh subagent or a reviewer on a different model: without one, stop.
+1. Write one acceptance test per criterion of the slice, and see each fail: a test that has never failed proves nothing.
+2. Build with TDD until they pass.
+3. Delete the acceptance tests and keep the unit tests: acceptance tests pin this slice's details, which later slices may change.
+4. Make sure every core user flow, those in `PRODUCT.md` and any this slice adds, has an end-to-end test through the surface the user uses, a browser for a UI.
+5. Keep "How to review" in `AGENTS.md` true: one command starts the project with sample data and a test login, on fakes of the external services.
 
 ## Report
 
-What shipped, the PR link, the decision ledger, anything flagged, and what the human should look at. Report what you checked, not what you suspect; if you couldn't check something, say so.
+Once the project's checks pass, tell the orchestrator what you built, what you checked and what you couldn't, the assumptions you made, and what changed for users or in the architecture: the docs are updated from this. Then wait.
+
+You get one review. Fix its findings in one pass; if you think one is wrong, say why and wait for the orchestrator's decision. Then merge your branch into the feature branch, with the checks still passing and your report in the merge commit message, and say so.
+
+## Rules
+
+- Ask the orchestrator when a wrong guess would record wrong data or be hard to undo. Otherwise decide, and report the assumption.
+- Report what you checked, not what you suspect.
