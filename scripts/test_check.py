@@ -134,11 +134,11 @@ class BrainIsShortAndSimple(unittest.TestCase):
         self.assertEqual(code, 1)
         self.assertIn(f"skills/brain: {budget + 1} words, over its budget of {budget}", out)
 
-    def test_a_workflow_skill_names_no_harness_ade_model_or_the_brain(self):
+    def test_a_workflow_skill_names_no_harness_ade_or_model(self):
         skill = "---\nname: build-slice\ndescription: Builds.\n---\n\n"
-        roles = skill + "Start a fresh builder. Issues live on GitHub. Brainstorm.\n"
+        roles = skill + "Start a fresh builder. Issues live on GitHub. With the `brain` skill installed, search it.\n"
         self.assertEqual(check_tree({"skills/build-slice/SKILL.md": roles}), (0, "ok\n"))
-        for word in ("brain", "omp", "Claude Code", "Orca", "sonnet", "Kimi K3.1 Pro", "`gh`"):
+        for word in ("omp", "Claude Code", "Orca", "sonnet", "Kimi K3.1 Pro", "`gh`"):
             code, out = check_tree({"skills/build-slice/SKILL.md": skill + f"Use {word} here.\n"})
             self.assertEqual(code, 1, word)
             self.assertIn("skills/build-slice/SKILL.md: names", out)

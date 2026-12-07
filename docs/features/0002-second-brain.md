@@ -145,7 +145,7 @@ Medium (default). This is the first runnable code in the bundle, so the binary g
   | multilingual-e5-small | 12.5 | 16.1 |
   | bge-small-en-v1.5 (English-only) | 17.3 | 9.8 (Icelandic overflowed 512 tokens) |
 
-  Supporting other languages costs no speed at this size. Slice 7 measured EmbeddingGemma 2 (Apache 2.0, 256 dimensions) on the full eval and kept e5: hybrid recall@5 0.917 → 0.911, indexing about 7× slower, the binary 2.2× bigger ([runs/2026-11-22-brain-model-choice.md](../../runs/2026-11-22-brain-model-choice.md)).
+  Supporting other languages costs no speed at this size. Slice 7 measured EmbeddingGemma 2 (Apache 2.0, 256 dimensions) on the full eval and kept e5: hybrid recall@5 0.917 → 0.911, indexing about 7× slower, the binary 2.2× bigger ([runs/2026-11-22-brain-model-choice.md](https://github.com/po2studio/supercharge/blob/36eee07a67ca0f7e0c63fc47e3ce96835f0cfa04/runs/2026-11-22-brain-model-choice.md)).
 - **Brute force, no approximate-nearest-neighbour index.** 50k × 256-dim cosine took 14 ms even in JS. A 1-bit first pass plus int8 rescoring covers the 1M wall without a graph to build or keep in memory.
 - **Distribution:** the skills CLI (vercel-labs/skills) copies the whole skill folder and has no install hook. It shows only the `description` (as a hint cut at 57 characters, and in full in a panel), so that's where the size goes, and first-run setup repeats it before downloading.
 - **No PR check.** Slice 5 ran `brain check --changed` in `build-slice` and `brain check` in the brain repo's CI; slice 8 removed both (ADR 0005).
@@ -165,7 +165,7 @@ Medium (default). This is the first runnable code in the bundle, so the binary g
   This replaces the global path (`~/.config/supercharge/brain`) and the location question from 2026-11-12; slice 1b reworks what slice 1 shipped.
 - **Owner, 2026-11-22** (while building):
   - binaries are built on GitHub-hosted runners only, macOS included;
-  - the scale measurements of slice 6 (1M chunks, a 100k-document brain) run on the owner's Apple Silicon MacBook, not the shared build machine; results in [runs/2026-11-22-brain-shared-index.md](../../runs/2026-11-22-brain-shared-index.md);
+  - the scale measurements of slice 6 (1M chunks, a 100k-document brain) run on the owner's Apple Silicon MacBook, not the shared build machine; results in [runs/2026-11-22-brain-shared-index.md](https://github.com/po2studio/supercharge/blob/36eee07a67ca0f7e0c63fc47e3ce96835f0cfa04/runs/2026-11-22-brain-shared-index.md);
   - slice 5 also commits every agent-owned file `brain init` creates (`BRAIN.md` stayed untracked) and lets the eval accept a fresh note as a right answer.
 - **Owner, 2026-11-22** (before merging, after reading the 3,000-word `brain` skill; [ADR 0005](../adr/0005-agents-keep-documents-true.md)):
   - the binary may be complex inside, but its interface and the skill must be trivial to use: `brain search "<question>"`, no flags;

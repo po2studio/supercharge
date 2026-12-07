@@ -4,7 +4,7 @@ Status: superseded by [0009](0009-the-core-three-skills-by-role.md)
 
 ## Context
 
-The builder, the cheapest model, started the reviewer and was told to fix what it found. A thorough reviewer reports plausible things that aren't worth fixing: guards for states the code can't reach, real observations that aren't this slice's job. An outside benchmark ([cross-review, Oct 2026](https://cross-review.tlelabs.com/benchmark/)) found a GPT-family reviewer asked for changes on 48% of correct PRs, and 38-42% of the thorough reviewers' findings were not real. Nothing said what a finding was, and a re-review looked at everything again, so a slice grew. In [run 2026-11-22](../../runs/2026-11-22-brain-checks.md) a review asked for rename handling; the builder took the obvious fix, `git log --follow`, and it broke the immutability check. Owner settled the decision on 2026-12-06.
+The builder, the cheapest model, started the reviewer and was told to fix what it found. A thorough reviewer reports plausible things that aren't worth fixing: guards for states the code can't reach, real observations that aren't this slice's job. An outside benchmark ([cross-review, Oct 2026](https://cross-review.tlelabs.com/benchmark/)) found a GPT-family reviewer asked for changes on 48% of correct PRs, and 38-42% of the thorough reviewers' findings were not real. Nothing said what a finding was, and a re-review looked at everything again, so a slice grew. In [run 2026-11-22](https://github.com/po2studio/supercharge/blob/36eee07a67ca0f7e0c63fc47e3ce96835f0cfa04/runs/2026-11-22-brain-checks.md) a review asked for rename handling; the builder took the obvious fix, `git log --follow`, and it broke the immutability check. Owner settled the decision on 2026-12-06.
 
 ## Decision
 

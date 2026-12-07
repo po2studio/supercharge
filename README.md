@@ -145,7 +145,7 @@ Optional. `/brain <question>` answers from your project's docs and any folders y
 
 - [Usage](docs/guide/usage.md): setup, planning, building, testing
 - [Config](docs/guide/config.md): `issues`, `docs`, `ci_budget`
-- [Models](docs/guide/models.md): the jobs, the evidence from [`runs/`](runs/), prices
+- [Models](docs/guide/models.md): the jobs, what the runs showed, prices
 - [Brain](docs/guide/brain.md): setup, sources, the update step, the CLI
 
 ## Support

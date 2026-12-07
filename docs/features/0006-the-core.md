@@ -44,7 +44,7 @@ The workflow skills are written again from the owner's plan below, with nothing 
 1. There are three workflow skills, one per role: `supercharge` (setup and plan), `drive-feature` (drive, review, hand over) and `build-slice` (build). `living-docs` and `adr` are gone, and `brain` is unchanged.
 2. The skills say each step of the plan's flow and each of its five rules, in the skill of the role that acts on it.
 3. The settings block the skills write has `issues`, `docs` and `ci_budget` and nothing else. No skill reads `risk` or `approve`.
-4. No file in the three skills names the brain, or a harness, an ADE or a model that this repo's README and guide name, and `python3 scripts/check.py` fails when one does.
+4. No file in the three skills names a harness, an ADE or a model that this repo's README and guide name, and `python3 scripts/check.py` fails when one does. Each carries at most one line about the brain.
 5. The three skills' Markdown, templates included, is at most 1,500 words (4,595 before), and `scripts/check.py` holds a budget for each skill folder.
 6. PRODUCT, ARCHITECTURE, the guide, the README (at most 900 words, with the six stacks) and `AGENTS.md` describe this, and none still describes `risk`, `approve`, the ticket route, a PR per slice, or the `living-docs` and `adr` skills as current.
 7. `python3 scripts/check.py` and `python3 -m unittest scripts/test_check.py` pass.
@@ -68,11 +68,14 @@ Added by the owner on 2026-12-07, after reading the first draft:
 - The stops are the plan and the merge; anything else stops only when the human's input is needed.
 - A missing settings key takes its default, so a block from an earlier version works without `issues`.
 - `ci_budget` stays: an issue whenever CI goes over it was genuinely useful. With one PR per feature, `drive-feature` checks it at hand-over.
+- The skills know about the brain after all, in one line each: the planner and the builders search it before they ask or assume, and the orchestrator runs its update step after the merge.
+- Testing uses the PR's preview where CI deploys one; the agent starts a dev server only when there is none.
+- An acceptance test that is a core flow's end-to-end test stays; only the others are deleted.
+- `runs/` is removed, with its convention in `AGENTS.md`. Links to the write-ups now point into the repo's history.
 
 Decided without asking:
 - Specs stay in `docs/features/`: one folder, and nothing to move in projects already set up.
 - The plan leaves these out, and each is kept as a line or a clause because an agent would get it wrong without it: the spec and ADR paths; the ADR's four parts; questions in one batch with defaults; what a stop says; the tick that lets a new session resume; relaying a builder's question; a plan change mid-build; "no findings" as a valid result; unfixed findings listed in the PR; end-to-end tests through the surface the user uses; fakes for external services; the builder keeping "How to review" true; the login in the chat only; cleanup on `go`.
-- This repo's `runs/` write-ups and the convention in `AGENTS.md` stay: no skill mentioned them.
 
 ## Slices
 

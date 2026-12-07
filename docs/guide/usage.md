@@ -4,7 +4,7 @@
 
 Install the skills and [set the models](models.md). That's all: the first `/supercharge` in a project sets it up.
 
-Claude Code needs v2.1.283 or later, where auto mode is the starting permission mode. On an older version, or where auto mode isn't the starting mode, start with `claude --permission-mode auto`. Claude Code is supported but untested: it stays that way until a run in it is written up in [`runs/`](../../runs/).
+Claude Code needs v2.1.283 or later, where auto mode is the starting permission mode. On an older version, or where auto mode isn't the starting mode, start with `claude --permission-mode auto`. Claude Code is supported but untested.
 
 ## Plan
 
@@ -24,7 +24,7 @@ It stops once, with the plan, the ADRs and its questions, each with a default. I
 
 Start the issue from your ADE, or run `/drive-feature <issue URL>`, in a fresh session. With `issues: none`, give it the spec's path and branch instead. The session is the orchestrator: it writes no code and reads no diffs.
 
-- **A builder per slice,** each a fresh subagent in its own worktree, in parallel where the plan marks. The builder writes the slice's acceptance tests first and sees them fail, builds with TDD until they pass, then deletes the acceptance tests and keeps the unit tests. It makes sure every core user flow in `PRODUCT.md` has an end-to-end test, through the surface your users use.
+- **A builder per slice,** each a fresh subagent in its own worktree, in parallel where the plan marks. The builder writes the slice's acceptance tests first and sees them fail, and builds with TDD until they pass. It makes sure every core user flow has an end-to-end test, through the surface your users use, then deletes the acceptance tests that aren't one and keeps the unit tests.
 - **One review per slice,** by a reviewer with a fresh context, on a different model where your harness has one. A finding names the acceptance criterion it breaks, or the way a user loses data or gets stuck. The builder fixes the findings once, or says why one is wrong, and then the orchestrator decides. There is no second review.
 - **The slice is merged** into the feature branch and ticked on the issue, or in the spec. If the session ends, a fresh one resumes from the unticked slices.
 
@@ -35,7 +35,7 @@ A builder's question comes to you through the session, and the other slices keep
 When every slice is merged, the session updates the docs the feature made untrue and opens one PR. You get:
 
 - **Numbered testing steps** from the acceptance criteria, each with what you should see.
-- **A place to try it:** a preview, or a dev server it started, with sample data.
+- **A place to try it:** the PR's preview where your CI deploys one, otherwise a dev server it starts, with sample data.
 - **A login,** in the chat only, never in the repo or the PR.
 
 The PR says what shipped, the assumptions made, and any review finding that wasn't fixed, with the reason. If its CI took longer than [`ci_budget`](config.md#ci_budget), the session opens an issue to speed it up. Reply `go`: it merges the PR and removes the branches and worktrees it created. You never merge anything yourself.

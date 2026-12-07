@@ -11,17 +11,18 @@ Build this slice, and only this slice, so it works end to end. Read the spec fir
 
 1. Write one acceptance test per criterion of the slice, and see each fail: a test that has never failed proves nothing.
 2. Build with TDD until they pass.
-3. Delete the acceptance tests and keep the unit tests: acceptance tests pin this slice's details, which later slices may change.
-4. Make sure every core user flow, those in `PRODUCT.md` and any this slice adds, has an end-to-end test through the surface the user uses, a browser for a UI.
+3. Every core user flow, in `PRODUCT.md` or added by this slice, needs an end-to-end test through the surface the user uses (a browser for a UI). Keep an acceptance test that is one.
+4. Delete the other acceptance tests, which pin details later slices may change. Keep the unit tests.
 5. Keep "How to review" in `AGENTS.md` true: one command starts the project with sample data and a test login, on fakes of the external services.
 
 ## Report
 
-Once the project's checks pass, tell the orchestrator what you built, what you checked and what you couldn't, the assumptions you made, and what changed for users or in the architecture: the docs are updated from this. Then wait.
+Once the project's checks pass, tell the orchestrator what you built, what you checked and couldn't, your assumptions, and what changed for users or in the architecture (the docs are updated from this). Then wait.
 
-You get one review. Fix its findings in one pass; if you think one is wrong, say why and wait for the orchestrator's decision. Then merge your branch into the feature branch, with the checks still passing and your report in the merge commit message, and say so.
+You get one review. Fix its findings in one pass; if one is wrong, say why and wait for the orchestrator's decision. Then merge into the feature branch, with the checks passing and your report in the merge commit message, and say so.
 
 ## Rules
 
 - Ask the orchestrator when a wrong guess would record wrong data or be hard to undo. Otherwise decide, and report the assumption.
+- With the `brain` skill installed, search it before you ask or assume.
 - Report what you checked, not what you suspect.

@@ -7,7 +7,7 @@ description: Builds a planned feature from its issue. Use when the human starts 
 
 Get every slice of the spec built, reviewed and merged into the feature branch, then hand the human one PR to test. You hold the plan, not the code: write no code and read no diffs.
 
-The issue links to the spec, on the feature branch. With `issues: none` in `AGENTS.md` you are given the spec and its branch, and the spec's checklist is the record.
+The issue links to the spec on the feature branch. With `issues: none` you are given the spec and its branch, and its checklist is the record.
 
 ## Drive
 
@@ -21,7 +21,7 @@ When a builder reports its slice built, start one reviewer: a fresh context, on 
 
 > Check the code against the acceptance criteria. A finding names the criterion it breaks, or the way a user loses data or gets stuck. Report what you checked, not what you suspect. Fix nothing. "No findings" is a valid result.
 
-Pass the findings to the builder as they are. It fixes them once, or says why one is wrong, and then you decide. There is no second review. The builder merges its slice into the feature branch, and you tick it on the issue, or with `issues: none` in the spec.
+Pass the findings to the builder as they are. It fixes them once, or says why one is wrong, and then you decide. There is no second review. The builder merges its slice into the feature branch, and you tick it on the issue, or in the spec.
 
 ## Hand over
 
@@ -29,8 +29,8 @@ When every slice is merged:
 
 1. Update the docs the feature made untrue, from the builders' reports, which are also in their merge commits.
 2. Open one PR from the feature branch. Its description says what shipped, the assumptions made, and the findings not fixed, each with its reason. If its CI takes longer than `ci_budget` in `AGENTS.md`, open an issue to speed CI up, unless one is open.
-3. Give the human numbered testing steps from the acceptance criteria, each with what they should see, on a preview or a dev server you started, with sample data and a login ready. The login goes in the chat only, never in the repo or the PR.
-4. Stop: say what to check and what `go` does. On `go`, merge the PR and remove the branches and worktrees this run created.
+3. Give the human numbered testing steps from the acceptance criteria, each with what they should see, on the PR's preview if it has one, otherwise a dev server you start, with sample data and a login ready. The login goes in the chat only, never in the repo or the PR.
+4. Stop: say what to check and what `go` does. On `go`, merge the PR, remove the branches and worktrees this run created, and with the `brain` skill installed run its update step.
 
 ## Rules
 

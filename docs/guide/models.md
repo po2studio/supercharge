@@ -49,10 +49,10 @@ Claude Fable 5.2 (`anthropic/claude-fable-5-2`, $8 / $40) is a stronger planner 
 
 ## What the runs showed
 
-The write-ups in [`runs/`](../../runs/) tested earlier versions of these models. The stacks use the latest ones, and none of the six exact combinations has had a run of its own. The frontier models qualify for every job without one: they're at least as strong as the models that passed.
+The run write-ups ([in this repo's history](https://github.com/po2studio/supercharge/tree/36eee07a67ca0f7e0c63fc47e3ce96835f0cfa04/runs)) tested earlier versions of these models. The stacks use the latest ones, and none of the six exact combinations has had a run of its own. The frontier models qualify for every job without one: they're at least as strong as the models that passed.
 
-- **Opus plans, GLM 5.3 builds, GPT-6.1 Sol or Kimi K3 reviews** worked, for about $6 for a small MVP ([run 6](../../runs/2026-10-15-receipt-scanner-opus-plans-glm-builds.md)). On a real 5-day project with Opus building, building was 70% of the cost ([the project](../../runs/2026-10-22-first-real-project.md)).
-- **Cheap models plan badly:** they fill business gaps with silent defaults and state unchecked facts. GLM 5.3 and Kimi K3 failed as planners. Kimi K2.7 Code couldn't drive the bundle at all ([run 4](../../runs/2026-10-14-receipt-scanner-cheap-models.md)).
+- **Opus plans, GLM 5.3 builds, GPT-6.1 Sol or Kimi K3 reviews** worked, for about $6 for a small MVP ([run 6](https://github.com/po2studio/supercharge/blob/36eee07a67ca0f7e0c63fc47e3ce96835f0cfa04/runs/2026-10-15-receipt-scanner-opus-plans-glm-builds.md)). On a real 5-day project with Opus building, building was 70% of the cost ([the project](https://github.com/po2studio/supercharge/blob/36eee07a67ca0f7e0c63fc47e3ce96835f0cfa04/runs/2026-10-22-first-real-project.md)).
+- **Cheap models plan badly:** they fill business gaps with silent defaults and state unchecked facts. GLM 5.3 and Kimi K3 failed as planners. Kimi K2.7 Code couldn't drive the bundle at all ([run 4](https://github.com/po2studio/supercharge/blob/36eee07a67ca0f7e0c63fc47e3ce96835f0cfa04/runs/2026-10-14-receipt-scanner-cheap-models.md)).
 - **Sonnet 5.5 builds** in the owner's daily use (2026-11-12), without a write-up.
 - **The smallest tiers** (Haiku, GPT Luna, Muse Ember, the Flash models) are untested for building and probably too small for it; they suit `smol`.
 

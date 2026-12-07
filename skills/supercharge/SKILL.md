@@ -1,6 +1,6 @@
 ---
 name: supercharge
-description: Plans a feature from a request. Use when the human runs /supercharge or asks to plan a feature, a change or a fix. Sets the project's docs up on first use, then writes a spec cut into slices and opens one issue to build it from. A tiny change it makes itself.
+description: Plans a feature from a request. Use when the human runs /supercharge or asks to plan a feature, a change or a fix. Sets the project's docs up on first use, writes a spec cut into slices and opens one issue to build it from. Makes a tiny change itself.
 ---
 
 # supercharge
@@ -29,9 +29,10 @@ Small, obvious and low-risk? Skip the plan. Make the change here, tests first, w
 2. **Slices.** Cut it into vertical slices: each works end to end and shows something, and has its own acceptance criteria. Mark which can be built in parallel.
 3. **ADRs.** A hard-to-reverse decision gets `docs/adr/NNNN-short-slug.md`: status, context, decision, consequences. It is `proposed` until the human signs off. An accepted ADR is never edited, only superseded by a new one.
 4. **Stop.** Show the human the plan, the ADRs and your questions in one message, each question with your default. Say what to check and what `go` does.
-5. **On `go`.** Commit the spec and ADRs to a new branch `feature/NNNN-short-slug` and push it. Open one issue from `issue-template.md`, short and written for a human, and tell the human to start it in a fresh session. With `issues: none` there is no issue: the slice checklist stays in the spec, and the human runs `/drive-feature` with the spec's path and branch.
+5. **On `go`.** Commit the spec and ADRs to a new branch `feature/NNNN-short-slug` and push it. Open one issue from `issue-template.md`, short and written for a human, and tell the human to start it in a fresh session. With `issues: none`, the slice checklist stays in the spec instead, and the human runs `/drive-feature` with the spec's path and branch.
 
 ## Rules
 
 - What the human wrote is binding.
 - Ask when a wrong guess would record wrong data or be hard to undo. Otherwise decide, and write the assumption in the spec.
+- With the `brain` skill installed, search it before you ask or assume.
