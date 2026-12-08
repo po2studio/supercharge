@@ -29,8 +29,8 @@ When every slice is merged:
 
 1. Update the docs the feature made untrue, from the builders' reports (also in their merge commits).
 2. Open one PR from the feature branch. Its description says what shipped, the assumptions, and the findings not fixed, each with its reason. If its CI takes longer than `ci_budget` in `AGENTS.md` (default 5m), open an issue to speed CI up, unless one is open.
-3. Give the human numbered testing steps from the acceptance criteria, each with what they should see. Where there is something to run, use the PR's preview if it has one, otherwise a dev server you start, with sample data and a login if it needs one. A login goes in the chat only, never in the repo or the PR.
-4. Stop: say what to check and what `go` does. On `go`, merge the PR, remove the branches and worktrees this run created, and with the `brain` skill installed run its update step.
+3. Give the human numbered testing steps from the acceptance criteria, each with what they should see, including what only a human can check. Where there is something to run, use the PR's preview if it has one, otherwise a dev server you start, with sample data and a login if it needs one. A login goes in the chat only, never in the repo or the PR.
+4. Stop: say what `go` does. On `go`, merge the PR, remove the branches and worktrees this run created, and with the `brain` skill installed run its update step.
 
 ## Rules
 

@@ -17,7 +17,7 @@ docs: docs        # folder for the docs, specs and ADRs
 ci_budget: 5m    # how long CI may take
 ```
 
-`docs/` below means that folder. A missing key takes the value above. No block? Set the project up first, as `setup.md` beside this file says.
+`docs/` below means that folder. A missing key takes the value above. No block, or the docs need a refresh? Follow `setup.md` beside this file.
 
 ## Tiny change
 

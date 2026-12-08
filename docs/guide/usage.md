@@ -10,7 +10,7 @@ Claude Code needs v2.1.283 or later, where auto mode is the starting permission 
 
 Run `/supercharge <request>`, from one line to a full write-up, for example `/supercharge export a month's receipts as a CSV`.
 
-The first time in a project, it reads the code and writes `AGENTS.md` (with the [settings](config.md)) and the docs: `PRODUCT.md`, `ARCHITECTURE.md`, and `BUSINESS.md` and `DESIGN.md` only when there is something to say. It stops for you to check them. What you write in them is binding.
+The first time in a project, it reads the code and writes `AGENTS.md` (with the [settings](config.md)) and the docs: `PRODUCT.md`, `ARCHITECTURE.md`, and `BUSINESS.md` and `DESIGN.md` only when there is something to say. It stops for you to check them. What you write in them is binding. After changes made outside Supercharge, ask it to refresh the docs and it does the same again.
 
 A tiny change (small, obvious and low-risk) skips the plan: the agent makes it on the spot, tests first, with no spec, issue or subagents, and opens a PR for your `go`.
 
@@ -36,7 +36,7 @@ A builder's question comes to you through the session, and the other slices keep
 
 When every slice is merged, the session updates the docs the feature made untrue and opens one PR. You get:
 
-- **Numbered testing steps** from the acceptance criteria, each with what you should see.
+- **Numbered testing steps** from the acceptance criteria, each with what you should see, including what only you can check, such as a real device or real files.
 - **A place to try it,** where there is something to run: the PR's preview where your CI deploys one, otherwise a dev server it starts, with sample data.
 - **A login,** if it needs one, in the chat only, never in the repo or the PR.
 

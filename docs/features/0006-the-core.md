@@ -72,6 +72,8 @@ Added by the owner on 2026-12-07, after reading the first draft:
 - Testing uses the PR's preview where CI deploys one; the agent starts a dev server only when there is none.
 - An acceptance test that is a core flow's end-to-end test stays; only the others are deleted.
 - `runs/` is removed, with its convention in `AGENTS.md`. Links to the write-ups now point into the repo's history.
+- Asked to refresh the docs, `supercharge` follows the same setup steps: docs drift when changes are made outside the workflow.
+- The testing steps include what only a human can check; there is no separate list.
 
 Decided without asking:
 - Specs stay in `docs/features/`: one folder, and nothing to move in projects already set up.

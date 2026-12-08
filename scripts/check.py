@@ -98,9 +98,9 @@ if pins.exists():
 # workflow skills' budgets add up to 1,500 ([feature 0006]). Raising one is a visible change in a diff.
 WORD_BUDGETS = {
     "brain": 500,
-    "build-slice": 300,
-    "drive-feature": 510,
-    "supercharge": 690,
+    "build-slice": 299,
+    "drive-feature": 513,
+    "supercharge": 688,
 }
 for folder in sorted(skill.parent for skill in root.glob("skills/*/SKILL.md")):
     name, words = folder.name, sum(len(doc.read_text().split()) for doc in folder.rglob("*.md"))
