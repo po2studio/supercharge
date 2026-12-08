@@ -5,7 +5,7 @@ description: Builds one slice of a planned feature, tests first. Use when drive-
 
 # build-slice
 
-Build only this slice, so it works end to end. Read the spec first: what's written there is binding.
+Build only this slice, so it works end to end. The spec is binding.
 
 ## Build
 
@@ -13,7 +13,7 @@ Build only this slice, so it works end to end. Read the spec first: what's writt
 2. Build with TDD until they pass.
 3. Every core user flow, in `PRODUCT.md` or added by this slice, needs an end-to-end test through the surface the user uses (a browser for a UI). Keep an acceptance test that is one.
 4. Delete the other acceptance tests, which pin details later slices may change. Keep the unit tests.
-5. Keep "How to review" in `AGENTS.md` true: one command starts the project with sample data and a test login.
+5. Keep "How to review" in `AGENTS.md` true: where there is something to run, one command starts it with sample data, and a test login if it needs one.
 
 ## Report
 

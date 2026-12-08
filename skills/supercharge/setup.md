@@ -4,7 +4,7 @@ Write the settings block and the docs below, then stop: ask the human to check t
 
 Keep every doc short, and true today. Plans and history live in specs, ADRs and git.
 
-- `AGENTS.md`, at the root: how to run, test and review the project, and the settings. "How to review" says how to start it with sample data and how a test login is made, never the credentials.
+- `AGENTS.md`, at the root: how to run, test and review the project, and the settings. "How to review" says, where it runs, how to start it with sample data and make a test login, never the credentials.
 - `docs/PRODUCT.md`: what it does, for whom, and the core user flows.
 - `docs/ARCHITECTURE.md`: how it's built, and the external services.
 - `docs/BUSINESS.md`, `docs/DESIGN.md`: only when there is something to say.

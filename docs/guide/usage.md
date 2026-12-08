@@ -37,8 +37,8 @@ A builder's question comes to you through the session, and the other slices keep
 When every slice is merged, the session updates the docs the feature made untrue and opens one PR. You get:
 
 - **Numbered testing steps** from the acceptance criteria, each with what you should see.
-- **A place to try it:** the PR's preview where your CI deploys one, otherwise a dev server it starts, with sample data.
-- **A login,** in the chat only, never in the repo or the PR.
+- **A place to try it,** where there is something to run: the PR's preview where your CI deploys one, otherwise a dev server it starts, with sample data.
+- **A login,** if it needs one, in the chat only, never in the repo or the PR.
 
 The PR says what shipped, the assumptions made, and any review finding that wasn't fixed, with the reason. If its CI took longer than [`ci_budget`](config.md#ci_budget), the session opens an issue to speed it up. Reply `go`: it merges the PR and removes the branches and worktrees it created. You never merge anything yourself.
 
