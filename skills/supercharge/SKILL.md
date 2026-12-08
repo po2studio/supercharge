@@ -1,6 +1,6 @@
 ---
 name: supercharge
-description: Plans a feature from a request. Use when the human runs /supercharge or asks to plan a feature, a change or a fix. Sets the project's docs up on first use, writes a spec cut into slices and opens one issue to build it from. Makes a tiny change itself.
+description: Plans a feature from a request. Use when the human runs /supercharge or asks to plan a feature, a change or a fix. Sets the project's docs up on first use, writes a spec cut into slices and opens one issue. Makes a tiny change itself.
 ---
 
 # supercharge
@@ -21,7 +21,7 @@ ci_budget: 5m    # how long CI may take
 
 ## Tiny change
 
-Small, obvious and low-risk? Skip the plan. Make the change here, tests first, with no spec, issue or subagents. Update any doc it makes untrue, open a PR, and stop for the human's `go`; then merge it.
+Small, obvious and low-risk? Skip the plan. Make the change here, tests first, with no spec, issue or subagents. Update any doc it makes untrue, open a PR, and stop for the human's `go`; then merge it and delete the branch.
 
 ## Plan
 
