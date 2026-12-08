@@ -86,10 +86,12 @@ Added after a second comparison on 2026-12-08, with the stack fixed (no skills: 
 - One slice, unless the work is too big for one builder. A first wording, "unless parts can be built in parallel", still cut three slices in a rerun, in two rounds of 11 to 13 minutes each: nearly any work can be split in parallel.
 - Setup and security are the builder's, asked for or not, and a security hole is a review finding: the skills' app had no security headers and no secure cookie, which both other apps had unasked, because no criterion named them.
 - A slice merges with no PR: the orchestrator had told each builder to open one, against "one PR per feature".
+- The builder writes a test for each acceptance criterion first, sees it fail, and keeps it. This replaces the acceptance tests that were written and then deleted, and the rule that every core flow has an end-to-end test (through a browser for a UI): half the builders skipped the deleting, the browser tests took CI from 12 to 56 seconds, and the builds with no skills caught every planted bug with 17 to 37 plain tests.
+- The spec template holds the acceptance criteria once: under the one slice's name, or under each slice when there are several.
 
 Decided without asking:
 - Specs stay in `docs/features/`: one folder, and nothing to move in projects already set up.
-- The plan leaves these out, and each is kept as a line or a clause because an agent would get it wrong without it: the spec and ADR paths; the ADR's four parts; questions in one batch with defaults; what a stop says; the tick that lets a new session resume; relaying a builder's question; a plan change mid-build; "no findings" as a valid result; unfixed findings listed in the PR; end-to-end tests through the surface the user uses; tests never calling a real external service; the builder keeping "How to review" true; the login in the chat only; cleanup on `go`.
+- The plan leaves these out, and each is kept as a line or a clause because an agent would get it wrong without it: the spec and ADR paths; the ADR's four parts; questions in one batch with defaults; what a stop says; the tick that lets a new session resume; relaying a builder's question; a plan change mid-build; "no findings" as a valid result; unfixed findings listed in the PR; tests never calling a real external service; the builder keeping "How to review" true; the login in the chat only; cleanup on `go`.
 
 ## Slices
 

@@ -18,7 +18,6 @@ Issue: <link, once it exists>
 <What you decided without asking, and why.>
 
 ## Slices
-<In build order. Say which can be built in parallel. With `issues: none`, list them here as a checklist: it is the progress record.>
+<In build order; say which can be built in parallel. With one slice, name it: the criteria above are its own. With more, give each its criteria here instead. With `issues: none`, list them as a checklist: it is the progress record.>
 
 ### 1: <Outcome>
-- <Acceptance criterion someone can observe.>

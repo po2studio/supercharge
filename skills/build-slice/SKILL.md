@@ -1,6 +1,6 @@
 ---
 name: build-slice
-description: Builds one slice of a planned feature, tests first. Use when drive-feature starts a builder for a slice. Writes the slice's acceptance tests, builds until they pass, and reports to the orchestrator.
+description: Builds one slice of a planned feature, tests first. Use when drive-feature starts a builder for a slice. Writes a test for each acceptance criterion, builds until they pass, and reports to the orchestrator.
 ---
 
 # build-slice
@@ -9,11 +9,8 @@ Build only this slice, so it works end to end. The spec is binding but not compl
 
 ## Build
 
-1. Write one acceptance test per criterion of the slice, and see each fail: a test that has never failed proves nothing.
-2. Build with TDD until they pass.
-3. Every core user flow, in `PRODUCT.md` or added by this slice, needs an end-to-end test through the surface the user uses (a browser for a UI). Keep an acceptance test that is one.
-4. Delete the other acceptance tests, which pin details later slices may change. Keep the unit tests.
-5. Keep "How to review" in `AGENTS.md` true: where there is something to run, one command starts it with sample data, and a test login if it needs one. Edit no other doc: the orchestrator writes them from your report.
+1. Write a test for each acceptance criterion first, and see it fail. Build until they pass, and keep them.
+2. Keep "How to review" in `AGENTS.md` true: where there is something to run, one command starts it with sample data, and a test login if it needs one. Edit no other doc: the orchestrator writes them from your report.
 
 ## Report
 

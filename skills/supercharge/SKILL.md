@@ -1,6 +1,6 @@
 ---
 name: supercharge
-description: Plans a feature from a request. Use when the human runs /supercharge or asks to plan a feature, a change or a fix. Sets the project's docs up on first use, writes a spec cut into slices and opens one issue. Makes a tiny change itself.
+description: Plans a feature from a request. Use when the human runs /supercharge or asks to plan a feature, a change or a fix. Sets the project's docs up on first use, writes a spec and opens one issue. Makes a tiny change itself.
 ---
 
 # supercharge
