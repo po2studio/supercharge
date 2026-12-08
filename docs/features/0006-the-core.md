@@ -82,6 +82,11 @@ Added after two test runs on 2026-12-08, where the same request was built with t
 - Builders edit no doc but "How to review": theirs grew the docs from about 570 to 2,480 words.
 - The cap went from 1,500 to 1,550 words for these lines.
 
+Added after a second comparison on 2026-12-08, with the stack fixed (no skills: 9 minutes and $2.42 on one model, 6 minutes and $1.16 on a cheaper one; skills: 33 minutes and $5.89):
+- One slice, unless parts can be built in parallel: two slices in a row took 19 of the 29 build minutes.
+- Setup and security are the builder's, asked for or not, and a security hole is a review finding: the skills' app had no security headers and no secure cookie, which both other apps had unasked, because no criterion named them.
+- A slice merges with no PR: the orchestrator had told each builder to open one, against "one PR per feature".
+
 Decided without asking:
 - Specs stay in `docs/features/`: one folder, and nothing to move in projects already set up.
 - The plan leaves these out, and each is kept as a line or a clause because an agent would get it wrong without it: the spec and ADR paths; the ADR's four parts; questions in one batch with defaults; what a stop says; the tick that lets a new session resume; relaying a builder's question; a plan change mid-build; "no findings" as a valid result; unfixed findings listed in the PR; end-to-end tests through the surface the user uses; tests never calling a real external service; the builder keeping "How to review" true; the login in the chat only; cleanup on `go`.

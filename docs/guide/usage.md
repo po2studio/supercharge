@@ -17,7 +17,7 @@ A tiny change (small, obvious and low-risk) skips the plan: the agent makes it o
 Otherwise it plans:
 
 - **A spec** in `docs/features/`: why, what changes, acceptance criteria you can observe, and what's out of scope.
-- **Slices:** as few as the work allows, since each costs a builder and a review. Each works end to end and shows something, and has its own acceptance criteria. The plan marks which can be built in parallel.
+- **Slices:** one, unless parts can be built in parallel. Then each slice works end to end and has its own acceptance criteria, and the plan marks which run in parallel.
 - **ADRs** for the decisions that are hard to reverse. Each waits for you to sign off, and an accepted one is never edited, only superseded by a new one.
 
 It stops once, with the plan, the ADRs and its questions, each with a default. It asks where a wrong guess would record wrong data or be hard to undo; the rest it decides, and writes down as assumptions in the spec. Reply `go`, or say what to change. On `go` it commits the spec and ADRs to a feature branch and opens one issue. With `issues: none` there is no issue, and the slice checklist stays in the spec.
@@ -26,9 +26,9 @@ It stops once, with the plan, the ADRs and its questions, each with a default. I
 
 Start the issue from your ADE, or run `/drive-feature <issue URL>`, in a fresh session. With `issues: none`, give it the spec's path and branch instead. The session is the orchestrator: it writes no code and reads no diffs.
 
-- **A builder per slice,** each a fresh subagent in its own worktree, in parallel where the plan marks. The builder writes the slice's acceptance tests first and sees them fail, and builds with TDD until they pass. It makes sure every core user flow has an end-to-end test, through the surface your users use, then deletes the acceptance tests that aren't one and keeps the unit tests.
-- **One review per slice,** by a reviewer with a fresh context, on a different model where your harness has one. A finding names the acceptance criterion it breaks, or the way a user loses data or gets stuck; a case that needs rare timing or input nobody would type is only a note. The builder fixes the findings once, or says why one is wrong, and then the orchestrator decides. There is no second review.
-- **The slice is merged** into the feature branch and ticked on the issue, or in the spec. If the session ends, a fresh one resumes from the unticked slices.
+- **A builder per slice,** each a fresh subagent in its own worktree, in parallel where the plan marks. The builder writes the slice's acceptance tests first and sees them fail, and builds with TDD until they pass. It makes sure every core user flow has an end-to-end test, through the surface your users use, then deletes the acceptance tests that aren't one and keeps the unit tests. The setup and security the project needs are the builder's job, whether or not the spec names them.
+- **One review per slice,** by a reviewer with a fresh context, on a different model where your harness has one. A finding names the acceptance criterion it breaks, a security hole, or the way a user loses data or gets stuck; a case that needs rare timing or input nobody would type is only a note. The builder fixes the findings once, or says why one is wrong, and then the orchestrator decides. There is no second review.
+- **The slice is merged** into the feature branch, with no PR of its own, and ticked on the issue, or in the spec. If the session ends, a fresh one resumes from the unticked slices.
 
 A builder's question comes to you through the session, and the other slices keep going. Otherwise the build doesn't stop until the PR; to stop more often, say so in the request, for example "stop after each slice". To change the plan mid-build, tell the session: it updates the spec and tells the builders it affects.
 

@@ -19,9 +19,9 @@ The issue links to the spec on the feature branch. With `issues: none` you are g
 
 When a builder reports its slice built, start one reviewer: a fresh context, on a different model where the harness has one. Give it the slice's acceptance criteria, the branch, and this brief:
 
-> Check the code against the acceptance criteria. A finding names the criterion it breaks, or the way a user loses data or gets stuck. A case that needs rare timing or input nobody would type is a note, not a finding. Report what you checked, not what you suspect. Fix nothing. "No findings" is a valid result.
+> Check the code against the acceptance criteria. A finding names the criterion it breaks, a security hole, or the way a user loses data or gets stuck. A case that needs rare timing or input nobody would type is a note, not a finding. Report what you checked, not what you suspect. Fix nothing. "No findings" is a valid result.
 
-Pass the findings to the builder as they are. It fixes them once, or says why one is wrong, and then you decide. There is no second review. The builder merges its slice into the feature branch, and you tick it on the issue, or in the spec, committed to the feature branch.
+Pass the findings to the builder as they are. It fixes them once, or says why one is wrong, and then you decide. There is no second review. The builder merges its slice into the feature branch, with no PR, and you tick it on the issue, or in the spec, committed to the feature branch.
 
 ## Hand over
 
