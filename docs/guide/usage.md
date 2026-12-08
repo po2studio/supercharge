@@ -17,7 +17,7 @@ A tiny change (small, obvious and low-risk) skips the plan: the agent makes it o
 Otherwise it plans:
 
 - **A spec** in `docs/features/`: why, what changes, acceptance criteria you can observe, and what's out of scope.
-- **Slices:** one, unless the work is too big for one builder, since every extra slice costs a build, a review and a fix. When it cuts, each slice works end to end and has its own acceptance criteria, and the plan marks which can run in parallel.
+- **Slices:** one. A builder can build a whole small app in one go, and every extra slice costs a build, a review and a fix, so the plan cuts only work much bigger than that. When it cuts, each slice works end to end and has its own acceptance criteria, and the plan marks which can run in parallel.
 - **ADRs** for the decisions that are hard to reverse. Each waits for you to sign off, and an accepted one is never edited, only superseded by a new one.
 
 It stops once, with the plan, the ADRs and its questions, each with a default. It asks where a wrong guess would record wrong data or be hard to undo; the rest it decides, and writes down as assumptions in the spec. Reply `go`, or say what to change. On `go` it commits the spec and ADRs to a feature branch and opens one issue. With `issues: none` there is no issue, and the slice checklist stays in the spec.

@@ -83,7 +83,7 @@ Added after two test runs on 2026-12-08, where the same request was built with t
 - The cap went from 1,500 to 1,550 words for these lines.
 
 Added after a second comparison on 2026-12-08, with the stack fixed (no skills: 9 minutes and $2.42 on one model, 6 minutes and $1.16 on a cheaper one; skills: 33 minutes and $5.89):
-- One slice, unless the work is too big for one builder. A first wording, "unless parts can be built in parallel", still cut three slices in a rerun, in two rounds of 11 to 13 minutes each: nearly any work can be split in parallel.
+- One slice: a builder can build a whole small app in one go, and the plan cuts only work much bigger than that. Two wordings failed first. "Unless parts can be built in parallel" still cut three slices, in two rounds of 11 to 13 minutes each: nearly any work can be split in parallel. "Unless the work is too big for one builder" cut three in a row: the planner had nothing to measure "too big" against.
 - Setup and security are the builder's, asked for or not, and a security hole is a review finding: the skills' app had no security headers and no secure cookie, which both other apps had unasked, because no criterion named them.
 - A slice merges with no PR: the orchestrator had told each builder to open one, against "one PR per feature".
 - The builder writes a test for each acceptance criterion first, sees it fail, and keeps it. This replaces the acceptance tests that were written and then deleted, and the rule that every core flow has an end-to-end test (through a browser for a UI): half the builders skipped the deleting, the browser tests took CI from 12 to 56 seconds, and the builds with no skills caught every planted bug with 17 to 37 plain tests.
