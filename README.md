@@ -51,7 +51,7 @@ That's the whole install: no plugin, settings or hooks, and nothing beyond `git`
 
 Run `/supercharge <request>` in your project. The first time, it writes `AGENTS.md` and the docs for you to check. Then:
 
-1. **Plan.** It writes a spec, in slices where parts can run in parallel, and stops with the plan and its questions. `go` opens one issue.
+1. **Plan.** It writes a spec, usually as one slice, and stops with the plan and its questions. `go` opens one issue.
 2. **Build.** Start the issue in a fresh session, or run `/drive-feature <issue URL>`. Each slice gets its own builder and one review.
 3. **Test.** You get one PR, with testing steps on a preview or a dev server, sample data and a login. `go` merges it.
 

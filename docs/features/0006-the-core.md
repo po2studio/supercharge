@@ -83,7 +83,7 @@ Added after two test runs on 2026-12-08, where the same request was built with t
 - The cap went from 1,500 to 1,550 words for these lines.
 
 Added after a second comparison on 2026-12-08, with the stack fixed (no skills: 9 minutes and $2.42 on one model, 6 minutes and $1.16 on a cheaper one; skills: 33 minutes and $5.89):
-- One slice, unless parts can be built in parallel: two slices in a row took 19 of the 29 build minutes.
+- One slice, unless the work is too big for one builder. A first wording, "unless parts can be built in parallel", still cut three slices in a rerun, in two rounds of 11 to 13 minutes each: nearly any work can be split in parallel.
 - Setup and security are the builder's, asked for or not, and a security hole is a review finding: the skills' app had no security headers and no secure cookie, which both other apps had unasked, because no criterion named them.
 - A slice merges with no PR: the orchestrator had told each builder to open one, against "one PR per feature".
 

@@ -5,7 +5,7 @@ description: Builds one slice of a planned feature, tests first. Use when drive-
 
 # build-slice
 
-Build only this slice, so it works end to end. The spec is binding, but it doesn't list everything: the setup and security a project like this needs are yours, asked for or not.
+Build only this slice, so it works end to end. The spec is binding but not complete: the setup and security such a project needs are yours, asked or not.
 
 ## Build
 
