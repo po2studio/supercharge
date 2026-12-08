@@ -45,7 +45,7 @@ The workflow skills are written again from the owner's plan below, with nothing 
 2. The skills say each step of the plan's flow and each of its five rules, in the skill of the role that acts on it.
 3. The settings block the skills write has `issues`, `docs` and `ci_budget` and nothing else. No skill reads `risk` or `approve`.
 4. No file in the three skills names a harness, an ADE or a model that this repo's README and guide name, and `python3 scripts/check.py` fails when one does. Each carries at most one line about the brain.
-5. The three skills' Markdown, templates included, is at most 1,500 words (4,595 before), and `scripts/check.py` holds a budget for each skill folder.
+5. The three skills' Markdown, templates included, is at most 1,550 words (4,595 before), and `scripts/check.py` holds a budget for each skill folder.
 6. PRODUCT, ARCHITECTURE, the guide, the README (at most 900 words, with the six stacks) and `AGENTS.md` describe this, and none still describes `risk`, `approve`, the ticket route, a PR per slice, or the `living-docs` and `adr` skills as current.
 7. `python3 scripts/check.py` and `python3 -m unittest scripts/test_check.py` pass.
 8. A tiny change (small, obvious and low-risk) is made by `supercharge` in the session, tests first, with no spec, issue or subagents, and ends in a PR the human approves.
@@ -74,6 +74,13 @@ Added by the owner on 2026-12-07, after reading the first draft:
 - `runs/` is removed, with its convention in `AGENTS.md`. Links to the write-ups now point into the repo's history.
 - Asked to refresh the docs, `supercharge` follows the same setup steps: docs drift when changes are made outside the workflow.
 - The testing steps include what only a human can check; there is no separate list.
+
+Added after two test runs on 2026-12-08, where the same request was built with the skills (63 minutes, $11.08) and with no skills (11 minutes, $5.15) to the same quality:
+- The planner cuts as few slices as the work allows and prefers the cut that runs in parallel: three slices in a row took 36 minutes.
+- The spec asks only for what was asked: the planner's extra requirements caused the run's one real defect.
+- The reviewer brief calls a case that needs rare timing or input nobody would type a note: 8 of 13 findings were such cases, and fixing them took about 17 of 58 build minutes.
+- Builders edit no doc but "How to review": theirs grew the docs from about 570 to 2,480 words.
+- The cap went from 1,500 to 1,550 words for these lines.
 
 Decided without asking:
 - Specs stay in `docs/features/`: one folder, and nothing to move in projects already set up.

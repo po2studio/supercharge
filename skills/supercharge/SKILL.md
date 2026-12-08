@@ -25,8 +25,8 @@ Small, obvious and low-risk? Skip the plan. Make the change here, tests first, w
 
 ## Plan
 
-1. **Spec.** Write `docs/features/NNNN-short-slug.md` from `spec-template.md`: why, what changes, acceptance criteria someone can observe, out of scope. Say what and why; the how is the builder's.
-2. **Slices.** Cut it into vertical slices: each works end to end and shows something, and has its own acceptance criteria. Mark which can be built in parallel.
+1. **Spec.** Write `docs/features/NNNN-short-slug.md` from `spec-template.md`: why, what changes, acceptance criteria someone can observe, out of scope. Say what and why, and only what was asked; the how is the builder's.
+2. **Slices.** Cut it into vertical slices: each works end to end and shows something, and has its own acceptance criteria. Cut as few as the work allows: each costs a builder and a review, so none too small to be worth that, and none too big for one review. Prefer the cut that lets slices be built in parallel, and mark which can.
 3. **ADRs.** A hard-to-reverse decision gets `docs/adr/NNNN-short-slug.md`: status, context, decision, consequences. It is `proposed` until the human signs off. An accepted ADR is never edited, only superseded by a new one.
 4. **Stop.** Show the human the plan, the ADRs and your questions in one message, each question with your default. Say what to check and what `go` does.
 5. **On `go`.** Commit the spec and ADRs to a new branch `feature/NNNN-short-slug` and push it. Open one issue from `issue-template.md`, short and written for a human, and tell the human to start it in a fresh session. With `issues: none`, the slice checklist stays in the spec instead, and the human runs `/drive-feature` with the spec's path and branch.

@@ -8,5 +8,3 @@ Keep every doc short, and true today. Plans and history live in specs, ADRs and 
 - `docs/PRODUCT.md`: what it does, for whom, and the core user flows.
 - `docs/ARCHITECTURE.md`: how it's built, and the external services.
 - `docs/BUSINESS.md`, `docs/DESIGN.md`: only when there is something to say.
-
-What the human wrote in a doc is binding: refine the wording, not the meaning.

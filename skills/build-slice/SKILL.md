@@ -13,11 +13,11 @@ Build only this slice, so it works end to end. The spec is binding.
 2. Build with TDD until they pass.
 3. Every core user flow, in `PRODUCT.md` or added by this slice, needs an end-to-end test through the surface the user uses (a browser for a UI). Keep an acceptance test that is one.
 4. Delete the other acceptance tests, which pin details later slices may change. Keep the unit tests.
-5. Keep "How to review" in `AGENTS.md` true: where there is something to run, one command starts it with sample data, and a test login if it needs one.
+5. Keep "How to review" in `AGENTS.md` true: where there is something to run, one command starts it with sample data, and a test login if it needs one. Edit no other doc: the orchestrator writes them from your report.
 
 ## Report
 
-Once the project's checks pass, tell the orchestrator what you built, what you checked and couldn't, your assumptions, and what changed for users or in the architecture (the docs are updated from this). Then wait.
+Once the project's checks pass, tell the orchestrator what you built, what you checked and couldn't, your assumptions, and what changed for users or in the architecture. Then wait.
 
 You get one review. Fix its findings in one pass; if one is wrong, say why and wait for the orchestrator's decision. Then merge into the feature branch, with the checks passing and your report in the merge commit message, and say so.
 
