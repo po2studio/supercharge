@@ -14,7 +14,7 @@
 ```text
 you     /supercharge export a month's receipts as a CSV
 
-agent   Spec 0004, three slices; 2 and 3 can be built in parallel.
+agent   Spec 0004, one slice.
         One question (default in brackets):
         amounts in the receipt's currency, or converted? [receipt's]
 
@@ -24,9 +24,10 @@ agent   Issue #41 opened. Start it in a fresh session.
 
         (in that session)
 
-agent   Three slices built tests first, each reviewed once by a
-        different model. PR #45: the dev server is running with
-        sample data, testing steps and a login below.
+agent   Built tests first, each criterion checked in the browser,
+        reviewed once by a different model: one finding, fixed.
+        PR #45: the dev server is running with sample data,
+        testing steps and a login below.
         Reply go to merge.
 
 you     go
@@ -34,9 +35,14 @@ you     go
 
 ## What it is
 
-Three skills that take a request from one line to tested code in one PR. You check the plan at the start, and test the result and say `go` at the end. In between, the agent builds each slice tests first, has it reviewed by a different model where there is one, and keeps the docs true.
+Three skills that take a request from one line to tested code in one PR. Left alone, a strong agent builds what you asked and tells you afterwards what it decided. With these skills:
 
-It guides how the agent works, not how it does the work, so it assumes a strong model. You can read all of it in one sitting.
+- **It asks only what matters.** A decision that would record wrong data or be hard to undo comes to you with the plan, before any code. Everything else it decides and writes down, so you don't answer twenty-five questions about details.
+- **It checks its own work.** Built tests first, each acceptance criterion checked the way a user would, then reviewed by a different model where there is one.
+- **You get something to test.** One PR, with numbered steps, sample data and a login.
+- **The project remembers.** Docs and ADRs are kept true, so the next session knows why things are the way they are.
+
+Each feature pays for a plan to approve, one review and a hand-over: small next to the build on anything bigger than a toy. It guides how the agent works, not how it does the work, so it assumes a strong model. You can read all of it in one sitting.
 
 ## Install
 
@@ -45,17 +51,17 @@ npx skills add po2studio/supercharge -g -a pi            # omp
 npx skills add po2studio/supercharge -g -a claude-code   # Claude Code
 ```
 
-That's the whole install: no plugin, settings or hooks, and nothing beyond `git` and `gh`. Leave out `-g` for one project only; update with `npx skills update -g`. Claude Code needs v2.1.283 or later. The optional [brain](#the-brain) downloads one binary on first use; skip it at install and nothing else changes. Pick your [model stack](#model-stacks) next.
+That's the whole install: no plugin, settings or hooks, and nothing beyond `git` and `gh`. Leave out `-g` for one project only; update with `npx skills update -g`. Claude Code needs v2.1.283 or later. The [brain](#the-brain) is optional: skip it and nothing else changes. Pick your [model stack](#model-stacks) next.
 
 ## Use
 
 Run `/supercharge <request>` in your project. The first time, it writes `AGENTS.md` and the docs for you to check. Then:
 
-1. **Plan.** It writes a spec, usually as one slice, and stops with the plan and its questions. `go` opens one issue.
-2. **Build.** Start the issue in a fresh session, or run `/drive-feature <issue URL>`. Each slice gets its own builder and one review.
-3. **Test.** You get one PR, with testing steps on a preview or a dev server, sample data and a login. `go` merges it.
+1. **Plan.** It stops with the plan and its questions. `go` opens one issue.
+2. **Build.** Start the issue in a fresh session, or run `/drive-feature <issue URL>`.
+3. **Test.** One PR to try. `go` merges it.
 
-Every stop tells you what to check and what `go` does. A tiny change skips the plan and comes as a PR. See the [usage guide](docs/guide/usage.md).
+Every stop says what to check and what `go` does. A tiny change skips the plan. See the [usage guide](docs/guide/usage.md).
 
 ## How it works
 
@@ -68,11 +74,9 @@ flowchart LR
     E --> F["Your go"]
 ```
 
-The skills name roles, not tools: a builder per slice, a reviewer on a different model, a worktree each. Your harness and ADE supply them. Three [settings](docs/guide/config.md): where issues and docs live, and how long CI may take.
-
 ## Model stacks
 
-The jobs are planning (`default`), building (`task`), reviewing (`slow`) and small jobs (`smol`). Pick a stack, then paste its roles into `~/.omp/agent/config.yml`. The default, Mixed:
+Pick a stack, then paste its roles into `~/.omp/agent/config.yml`. The default, Mixed:
 
 ```yaml
 modelRoles:
@@ -135,17 +139,17 @@ modelRoles:
 
 Check with `omp config get modelRoles`. `openai-codex/` is the ChatGPT subscription; with an API key use `openai/`.
 
-Claude Code has no model roles: the session runs on the model you pick, and it picks its subagents' models unless your `AGENTS.md` names them. Prices, evidence and when to swap in GLM-5.4: [models guide](docs/guide/models.md).
+Claude Code has no model roles: the session runs on the model you pick, and it picks its subagents' models unless your `AGENTS.md` names them. Prices and when to swap in GLM-5.4: [models guide](docs/guide/models.md).
 
 ## The brain
 
-Optional. `/brain <question>` answers from your project's docs and any folders you list, citing the files and dates it found the answer in. Everything is indexed and searched on your machine; no API key. It downloads one binary (176 MB) the first time, after you say `go`. With `update: true` on a source, agents also keep those documents true after each merge into `main`. See the [brain guide](docs/guide/brain.md).
+Optional. `/brain <question>` answers from your project's docs and any folders you list, citing files and dates. Everything is indexed and searched on your machine; no API key. It downloads one binary (176 MB) the first time, after you say `go`. With `update: true` on a source, agents also keep those documents true after each merge into `main`. See the [brain guide](docs/guide/brain.md).
 
 ## More docs
 
 - [Usage](docs/guide/usage.md): setup, planning, building, testing
 - [Config](docs/guide/config.md): `issues`, `docs`, `ci_budget`
-- [Models](docs/guide/models.md): the jobs, what the runs showed, prices
+- [Models](docs/guide/models.md): the jobs, how to choose, prices
 - [Brain](docs/guide/brain.md): setup, sources, the update step, the CLI
 
 ## Support

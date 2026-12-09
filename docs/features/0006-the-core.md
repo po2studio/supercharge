@@ -90,6 +90,10 @@ Added after a second comparison on 2026-12-08, with the stack fixed (no skills: 
 - The spec template holds the acceptance criteria once: under the one slice's name, or under each slice when there are several.
 - Before it reports, the builder uses the result once the way a user would. With the browser rule gone, a builder tested over HTTP only and reported an app whose forms a real browser could not submit, with every test passing; the review caught it.
 
+Added by the owner on 2026-12-09, after the merge:
+- The builder uses TDD: a test first, seen failing, then the code that makes it pass. Which tests it writes is its call, so the test per acceptance criterion is gone.
+- Before it reports, the builder checks each acceptance criterion the way a user would, for example in a browser. "Use it once" could be met by one click through; this check, not a written test, now ties the build to the criteria.
+
 Decided without asking:
 - Specs stay in `docs/features/`: one folder, and nothing to move in projects already set up.
 - The plan leaves these out, and each is kept as a line or a clause because an agent would get it wrong without it: the spec and ADR paths; the ADR's four parts; questions in one batch with defaults; what a stop says; the tick that lets a new session resume; relaying a builder's question; a plan change mid-build; "no findings" as a valid result; unfixed findings listed in the PR; tests never calling a real external service; the builder keeping "How to review" true; the login in the chat only; cleanup on `go`.
