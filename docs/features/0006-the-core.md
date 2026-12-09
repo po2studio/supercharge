@@ -88,6 +88,7 @@ Added after a second comparison on 2026-12-08, with the stack fixed (no skills: 
 - A slice merges with no PR: the orchestrator had told each builder to open one, against "one PR per feature".
 - The builder writes a test for each acceptance criterion first, sees it fail, and keeps it. This replaces the acceptance tests that were written and then deleted, and the rule that every core flow has an end-to-end test (through a browser for a UI): half the builders skipped the deleting, the browser tests took CI from 12 to 56 seconds, and the builds with no skills caught every planted bug with 17 to 37 plain tests.
 - The spec template holds the acceptance criteria once: under the one slice's name, or under each slice when there are several.
+- Before it reports, the builder uses the result once the way a user would. With the browser rule gone, a builder tested over HTTP only and reported an app whose forms a real browser could not submit, with every test passing; the review caught it.
 
 Decided without asking:
 - Specs stay in `docs/features/`: one folder, and nothing to move in projects already set up.

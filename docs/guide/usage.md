@@ -26,7 +26,7 @@ It stops once, with the plan, the ADRs and its questions, each with a default. I
 
 Start the issue from your ADE, or run `/drive-feature <issue URL>`, in a fresh session. With `issues: none`, give it the spec's path and branch instead. The session is the orchestrator: it writes no code and reads no diffs.
 
-- **A builder per slice,** each a fresh subagent in its own worktree, in parallel where the plan marks. The builder writes a test for each acceptance criterion first and sees it fail, builds until they pass, and keeps them. What kind of test is the builder's call. The setup and security the project needs are the builder's job, whether or not the spec names them.
+- **A builder per slice,** each a fresh subagent in its own worktree, in parallel where the plan marks. The builder writes a test for each acceptance criterion first and sees it fail, builds until they pass, and keeps them. What kind of test is the builder's call. Before it reports, it uses the result once the way a user would. The setup and security the project needs are the builder's job, whether or not the spec names them.
 - **One review per slice,** by a reviewer with a fresh context, on a different model where your harness has one. A finding names the acceptance criterion it breaks, a security hole, or the way a user loses data or gets stuck; a case that needs rare timing or input nobody would type is only a note. The builder fixes the findings once, or says why one is wrong, and then the orchestrator decides. There is no second review.
 - **The slice is merged** into the feature branch, with no PR of its own, and ticked on the issue, or in the spec. If the session ends, a fresh one resumes from the unticked slices.
 

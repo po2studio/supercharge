@@ -11,6 +11,7 @@ Build only this slice, so it works end to end. The spec is binding but not compl
 
 1. Write a test for each acceptance criterion first, and see it fail. Build until they pass, and keep them.
 2. Keep "How to review" in `AGENTS.md` true: where there is something to run, one command starts it with sample data, and a test login if it needs one. Edit no other doc: the orchestrator writes them from your report.
+3. Before you report, use it once the way a user would.
 
 ## Report
 
