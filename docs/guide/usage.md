@@ -2,62 +2,46 @@
 
 ## Setup (once)
 
-Install the skills and [set the models](models.md). That's all: the first request in a project sets it up.
+Install the skills and [set the models](models.md). That's all: the first `/supercharge` in a project sets it up.
 
-Claude Code needs v2.1.283 or later, where auto mode is the starting permission mode. On an older version, or where auto mode isn't the starting mode, start with `claude --permission-mode auto`. Claude Code is supported but untested: it stays that way until a run in it is written up in [`runs/`](../../runs/).
+Claude Code needs v2.1.283 or later, where auto mode is the starting permission mode. On an older version, or where auto mode isn't the starting mode, start with `claude --permission-mode auto`. Claude Code is supported but untested.
 
-## Daily use
+## Plan
 
-1. **Start a new session for each request.** The docs carry the context, so a fresh session loses nothing, and it's cheaper and sharper than one that has run for days.
-2. **Ask for what you want:** an idea, a bug, a change or a feature, from one line to a full spec, for example `/supercharge the settings title is cut off on narrow screens` or `/supercharge let's explore pricing before we build anything`. Once a project is set up, the agent picks up a change request without the command (plain questions about the code don't need it); the first run in a project needs `/supercharge`; the agent never sets a project up unasked. In a project that isn't set up yet, it first runs `living-docs`: it reads any existing code, writes `AGENTS.md` (with the [config](config.md) block) and the docs, and stops once for you to read them and answer its questions, each with its default; `go` accepts them all. What you write in the docs is binding. Then it takes your request:
-   - **Direction open, or you ask to explore:** it brainstorms with you and writes nothing until you settle the direction. "Not now" ends it with nothing written.
-   - **New work:** small things are done directly (no issue, no planning stop, but built in a builder subagent and reviewed on a different model); a ticket gets one issue and is built the same way; bigger work gets a feature doc plus one GitHub feature issue that lists the slices as a checklist. The feature doc names its own `risk` with the reason when it differs from the project's, and marks any guarantee that rests on third-party behaviour nobody has run (SDK internals, provider billing, platform limits): the criteria you approve promise only the form that can be checked, and say what would strengthen it. The doc reaches `main` on its own PR, which the agent merges without waiting for `merge`.
-   - **Planned work** (an issue, a feature doc, "build feature 3, two at a time"): it hands it to `drive-feature` or `build-slice`.
-   - **Drifted docs:** it runs `living-docs` in the session.
-3. **Do what each stop says.** Answer the questions (`go` accepts the defaults), check the plan if `plan` is in [`approve`](config.md#approve), and approve the PR into `main` with `go`, using the [review pack](#review-packs) it comes with. The agent merges it, and the docs are already current. (`merge` is in `approve` by default; without it the agent merges as soon as CI is green, and for built code once its review has passed.) A feature ends the planning session: start its issue from your ADE, or run `/drive-feature <its URL>`, in a fresh session.
+Run `/supercharge <request>`, from one line to a full write-up, for example `/supercharge export a month's receipts as a CSV`.
 
-## Building a plan
+The first time in a project, it reads the code and writes `AGENTS.md` (with the [settings](config.md)) and the docs: `PRODUCT.md`, `ARCHITECTURE.md`, and `BUSINESS.md` and `DESIGN.md` only when there is something to say. It stops for you to check them. What you write in them is binding. After changes made outside Supercharge, ask it to refresh the docs and it does the same again.
 
-- **A whole feature:** start the feature issue from your ADE, or run `/drive-feature <feature issue URL or docs/features/NNNN-*.md>`. It builds the slices the plan marks as buildable together in parallel and the rest in dependency order, ticks each slice on the feature issue as it merges into the feature branch, and the final PR closes the feature issue; its report shows the finish checklist ticked, so you can see each step ran. Started again in a fresh session, it skips the slices already done. Add a limit in plain words to check as you go; it then stops after each batch on the feature branch, and `go` starts the next. `build only slice N` builds one slice: its PR says `Part of #N`, and that issue stays open until the final PR closes it.
+A tiny change (small, obvious and low-risk) skips the plan: the agent makes it on the spot, tests first, with no spec, issue or subagents, and opens a PR for your `go`.
 
-  ```
-  /drive-feature docs/features/0003-csv-export.md build 3 slices, then stop
-  /drive-feature docs/features/0003-csv-export.md at most 2 at once
-  /drive-feature docs/features/0003-csv-export.md one slice at a time, I'll test each on my phone
-  /drive-feature <feature issue URL> build only slice 2
-  ```
+Otherwise it plans:
 
-- **Changing the plan mid-build:** tell the session. A changed decision is a new ADR (the old one changes only its status line), the feature doc is edited on the feature branch, active builders are told to merge it before they report, and the builder holding a slice the change invalidates reworks it.
-- **One ticket per session**, for example several side by side: start its issue from your ADE, or run `/build-slice <issue URL>`. A builder subagent builds it, a different model reviews it, and the session relays its stop. Each gets its own PR into `main` that closes its issue, merged on your `go` if `merge` is set.
+- **A spec** in `docs/features/`: why, what changes, acceptance criteria you can observe, and what's out of scope.
+- **Slices:** one. A builder can build a whole small app in one go, and every extra slice costs a build, a review and a fix, so the plan cuts only work much bigger than that. When it cuts, each slice works end to end and has its own acceptance criteria, and the plan marks which can run in parallel.
+- **ADRs** for the decisions that are hard to reverse. Each waits for you to sign off, and an accepted one is never edited, only superseded by a new one.
 
-After a big change made outside the bundle, run `/living-docs` to bring the docs back in line.
+It stops once, with the plan, the ADRs and its questions, each with a default. It asks where a wrong guess would record wrong data or be hard to undo; the rest it decides, and writes down as assumptions in the spec. Reply `go`, or say what to change. On `go` it commits the spec and ADRs to a feature branch and opens one issue. With `issues: none` there is no issue, and the slice checklist stays in the spec.
 
-## How a review goes
+## Build
 
-The builder reports a slice built, with its PR open and CI green, and starts no reviewer. The session (or `drive-feature`, for a feature's builders) does, on a different model, and decides what the builder fixes, since it holds the plan, the criteria and your words; it never sees the diff and fixes nothing itself. There is one review and one fix pass per slice.
+Start the issue from your ADE, or run `/drive-feature <issue URL>`, in a fresh session. With `issues: none`, give it the spec's path and branch instead. The session is the orchestrator: it writes no code and reads no diffs.
 
-- **What goes to the builder** is "a finding that breaks an acceptance criterion, a written rule (`AGENTS.md`, PRODUCT, ARCHITECTURE, an ADR, the feature doc) or a doc the diff made untrue; or one that, in normal use or after an ordinary failure (a crash, a restart, a network error), records wrong data, loses data or stops a user finishing a core flow. A path that needs a rare timing window, unusual hand edits or data that doesn't exist yet is a note." Each finding names what it breaks, where, how to see it and what happens then. Anything else the reviewer noticed is a note too. "No findings" is a valid result. The rule is the same at every [`risk`](config.md#risk), which sets only how readily the agent asks about business rules and how many edge-case tests the builder writes.
-- **The builder is sent** the findings that meet that rule, once, and fixes them in one pass, or says why a finding is wrong; the session then decides. No second reviewer looks at the fixes: the review has passed when there's nothing to send, or the fixes are pushed and CI is green on the pushed head. A fix that can't get CI green in three tries stops for you.
-- **Nothing merges, and no `slice` or `merge` stop comes, before the review has passed.** The [review pack](#review-packs) shows the code as fixed. The stop or the report lists the findings that weren't fixed and the reviewer's notes, each with its reason.
+- **A builder per slice,** each a fresh subagent in its own worktree, in parallel where the plan marks. The builder writes a test for each acceptance criterion first and sees it fail, builds until they pass, and keeps them. What kind of test is the builder's call. Before it reports, it uses the result once the way a user would. The setup and security the project needs are the builder's job, whether or not the spec names them.
+- **One review per slice,** by a reviewer with a fresh context, on a different model where your harness has one. A finding names the acceptance criterion it breaks, a security hole, or the way a user loses data or gets stuck; a case that needs rare timing or input nobody would type is only a note. The builder fixes the findings once, or says why one is wrong, and then the orchestrator decides. There is no second review.
+- **The slice is merged** into the feature branch, with no PR of its own, and ticked on the issue, or in the spec. If the session ends, a fresh one resumes from the unticked slices.
 
-## Review packs
+A builder's question comes to you through the session, and the other slices keep going. Otherwise the build doesn't stop until the PR; to stop more often, say so in the request, for example "stop after each slice". To change the plan mid-build, tell the session: it updates the spec and tells the builders it affects.
 
-At every `slice` and `merge` stop (not `spec` or `plan`: nothing is built yet) the agent has the review ready before it pings you, so you don't ask for it:
+## Test
 
-- **Where to try it,** the first that exists: this PR's preview deploy (the stop waits until it's live), a staging site the docs name, or a local run on the fakes with seeded sample data and a test login the agent made. With none, the first slice that has something to try sets up the local run and records it in "How to review"; a hosted place is a `proposed` ADR for you to accept. A feature's final PR gets its pack fresh on the feature branch once every slice is merged.
-- **Sample data** the steps use, and how to get it.
-- **Numbered test steps** written from the acceptance criteria, each with what you should see. For a runtime without a UI, the exact commands and their real output; for no runtime, how the diff meets the criteria, with nothing to try or log in to.
-- **A login,** printed in the chat stop only, when the agent made the account itself: local sample data, or a preview or staging site it can sign up on. Otherwise the stop says to use your own account. A login never appears in a PR, issue, commit or doc.
+When every slice is merged, the session updates the docs the feature made untrue and opens one PR. You get:
 
-`living-docs` records a short "How to review" in `AGENTS.md` (the preview URL pattern or local run command, and how a test login is made, never the credentials) so later builders reuse it. Beyond its commands, conventions, config block, "How to review" and links, it keeps `AGENTS.md` free of a repo map and of anything the README or the linked docs already say, since every session loads it.
+- **Numbered testing steps** from the acceptance criteria, each with what you should see, including what only you can check, such as a real device or real files.
+- **A place to try it,** where there is something to run: the PR's preview where your CI deploys one, otherwise a dev server it starts, with sample data.
+- **A login,** if it needs one, in the chat only, never in the repo or the PR.
 
-## Issues
+The PR says what shipped, the assumptions made, and any review finding that wasn't fixed, with the reason. If its CI took longer than [`ci_budget`](config.md#ci_budget), the session opens an issue to speed it up. Reply `go`: it merges the PR and removes the branches and worktrees it created. You never merge anything yourself.
 
-Every issue the bundle creates starts with the command that builds it, so you can start work from your ADE's issue list. It reads for you first, then the builder:
+## The issue
 
-- **A ticket:** why (the problem and who has it), what changes for them, acceptance criteria (what you can observe), how to check it, what's out of scope, and last what it touches. Titles state the outcome.
-- **A feature:** one issue: the why, what changes, its slices as a checklist of outcome titles in build order, and a link to the feature doc, which holds each slice's criteria. `drive-feature` ticks a slice once it's merged into the feature branch, so the issue shows how far the feature is.
-
-To change the format, put your own `docs/issue-template.md` in the project (in the folder [`docs`](config.md#docs) names): it replaces the default, `skills/supercharge/issue-template.md`, whole. Every issue still starts with the build command, a ticket has acceptance criteria, and a feature issue has the slice checklist, links its doc and copies no criteria.
-
-Filter the list with `is:open label:feature` for the features, or `is:open label:ready-for-agent` for everything you can start.
+One issue per feature, written for you first: the command that builds it, why, what changes, the slices as a checklist, and a link to the spec, which holds the acceptance criteria. The checklist shows how far the feature is.

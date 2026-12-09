@@ -132,15 +132,23 @@ class BrainIsShortAndSimple(unittest.TestCase):
         self.assertEqual(check_tree({"skills/brain/SKILL.md": within}), (0, "ok\n"))
         code, out = check_tree({"skills/brain/SKILL.md": within + " word"})
         self.assertEqual(code, 1)
-        self.assertIn(f"skills/brain/SKILL.md: {budget + 1} words, over its budget of {budget}", out)
+        self.assertIn(f"skills/brain: {budget + 1} words, over its budget of {budget}", out)
 
-    def test_another_skill_has_at_most_one_line_about_the_brain(self):
+    def test_a_workflow_skill_names_no_harness_ade_or_model(self):
         skill = "---\nname: build-slice\ndescription: Builds.\n---\n\n"
-        one = skill + "- With the `brain` skill installed, search.\n"
-        self.assertEqual(check_tree({"skills/build-slice/SKILL.md": one}), (0, "ok\n"))
-        code, out = check_tree({"skills/build-slice/SKILL.md": one + "- With the `brain` skill, again.\n"})
+        roles = skill + "Start a fresh builder. Issues live on GitHub. With the `brain` skill installed, search it.\n"
+        self.assertEqual(check_tree({"skills/build-slice/SKILL.md": roles}), (0, "ok\n"))
+        for word in ("omp", "Claude Code", "Orca", "sonnet", "Kimi K3.1 Pro", "Qwen4-Max", "`gh`"):
+            code, out = check_tree({"skills/build-slice/SKILL.md": skill + f"Use {word} here.\n"})
+            self.assertEqual(code, 1, word)
+            self.assertIn("skills/build-slice/SKILL.md: names", out)
+        # A file beside or below SKILL.md is part of the skill.
+        code, out = check_tree({"skills/build-slice/SKILL.md": skill, "skills/build-slice/reference/notes.md": "Ask Orca.\n"})
         self.assertEqual(code, 1)
-        self.assertIn("2 lines about the brain", out)
+        self.assertIn("skills/build-slice/reference/notes.md: names orca", out)
+        code, out = check_tree({"skills/build-slice/SKILL.md": skill, "skills/build-slice/reference/notes.txt": "Ask Orca.\n"})
+        self.assertEqual(code, 1)
+        self.assertIn("skills/build-slice/reference/notes.txt: names orca", out)
 
     def test_no_doc_describes_what_was_removed(self):
         for word in ("brain check", "--terms", "BRAIN.md", "/brain refresh", "ship step"):
@@ -165,13 +173,20 @@ class EachSkillHasAWordBudget(unittest.TestCase):
         budget = BUDGETS["build-slice"]
         code, out = check_tree({"skills/build-slice/SKILL.md": self.skill(budget + 1)})
         self.assertEqual(code, 1)
-        self.assertIn(f"skills/build-slice/SKILL.md: {budget + 1} words, over its budget of {budget}", out)
+        self.assertIn(f"skills/build-slice: {budget + 1} words, over its budget of {budget}", out)
+
+    def test_every_markdown_file_in_the_folder_counts(self):
+        budget = BUDGETS["build-slice"]
+        files = {"skills/build-slice/SKILL.md": self.skill(budget), "skills/build-slice/reference/notes.md": "word\n"}
+        code, out = check_tree(files)
+        self.assertEqual(code, 1)
+        self.assertIn(f"skills/build-slice: {budget + 1} words, over its budget of {budget}", out)
 
     def test_a_skill_with_no_budget_fails(self):
         skill = "---\nname: new-skill\ndescription: Does.\n---\n\nShort.\n"
         code, out = check_tree({"skills/new-skill/SKILL.md": skill})
         self.assertEqual(code, 1)
-        self.assertIn("skills/new-skill/SKILL.md: no word budget", out)
+        self.assertIn("skills/new-skill: no word budget", out)
 
 
 class FrontmatterIsPlainYaml(unittest.TestCase):
