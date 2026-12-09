@@ -1,6 +1,6 @@
 ---
 name: build-slice
-description: Builds one slice of a planned feature, tests first. Use when drive-feature starts a builder for a slice. Writes a test for each acceptance criterion, builds until they pass, and reports to the orchestrator.
+description: Builds one slice of a planned feature, tests first. Use when drive-feature starts a builder for a slice. Checks each acceptance criterion the way a user would, and reports to the orchestrator.
 ---
 
 # build-slice
@@ -9,9 +9,9 @@ Build only this slice, so it works end to end. The spec is binding but not compl
 
 ## Build
 
-1. Write a test for each acceptance criterion first, and see it fail. Build until they pass, and keep them.
+1. Use TDD: write a test, see it fail, then write code to make it pass.
 2. Keep "How to review" in `AGENTS.md` true: where there is something to run, one command starts it with sample data, and a test login if it needs one. Edit no other doc: the orchestrator writes them from your report.
-3. Before you report, use it once the way a user would.
+3. Before you report, check each acceptance criterion the way a user would, for example in a browser.
 
 ## Report
 

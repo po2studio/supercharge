@@ -1,12 +1,12 @@
 # Models
 
-The [README](../../README.md#model-stacks) has six ready-made stacks. This page says what each job needs, what the runs showed and what the models cost.
+The [README](../../README.md#model-stacks) has six ready-made stacks. This page says what each job needs, how to choose and what the models cost.
 
 ## The jobs
 
 There are three, and they need different things:
 
-- **Planning and orchestrating** (`supercharge`, `drive-feature`): judgement about the business, such as which questions to ask, safe defaults, and checking facts. It uses few tokens, so use the strongest model you have.
+- **Planning and orchestrating** (`supercharge`, `drive-feature`): judgement about the business, such as which questions to ask, safe defaults, and checking facts. It uses fewer tokens than building, so a strong model pays off here.
 - **Building** (`build-slice`): good technical judgement. It uses most of the tokens, so this is where a cheaper model pays off.
 - **Reviewing** (a fresh subagent): an independent check, once per slice. A different model from the builder where your harness has one, ideally from a different company. It's cheap.
 
@@ -45,17 +45,14 @@ Per million tokens, input / output, from omp's model list on 2026-11-24. Prices 
 | Qwen4-Max | $1.43 / $4.28 |
 | DeepSeek V4.1 Flash | $0.14 / $0.42 |
 
-Claude Fable 5.2 (`anthropic/claude-fable-5-2`, $8 / $40) is a stronger planner than Opus if you want one for `default`. Left out on purpose: Mythos 5.2 (vetted organisations only), and Muse Wonder Full (needs a subscription; Muse Wonder is API-only).
+Claude Fable 5.2 (`anthropic/claude-fable-5-2`, $8 / $40) is stronger than Opus, but we recommend Opus for `default`: that session also orchestrates the build, which is mostly waiting and relaying, and Fable costs twice as much. Left out on purpose: Mythos 5.2 (vetted organisations only), and Muse Wonder Full (needs a subscription; Muse Wonder is API-only).
 
-## What the runs showed
+## How to choose
 
-The run write-ups ([in this repo's history](https://github.com/po2studio/supercharge/tree/36eee07a67ca0f7e0c63fc47e3ce96835f0cfa04/runs)) tested earlier versions of these models. The stacks use the latest ones, and none of the six exact combinations has had a run of its own. The frontier models qualify for every job without one: they're at least as strong as the models that passed.
-
-- **Opus plans, GLM 5.3 builds, GPT-6.1 Sol or Kimi K3 reviews** worked, for about $6 for a small MVP ([run 6](https://github.com/po2studio/supercharge/blob/36eee07a67ca0f7e0c63fc47e3ce96835f0cfa04/runs/2026-10-15-receipt-scanner-opus-plans-glm-builds.md)). On a real 5-day project with Opus building, building was 70% of the cost ([the project](https://github.com/po2studio/supercharge/blob/36eee07a67ca0f7e0c63fc47e3ce96835f0cfa04/runs/2026-10-22-first-real-project.md)).
-- **Cheap models plan badly:** they fill business gaps with silent defaults and state unchecked facts. GLM 5.3 and Kimi K3 failed as planners. Kimi K2.7 Code couldn't drive the bundle at all ([run 4](https://github.com/po2studio/supercharge/blob/36eee07a67ca0f7e0c63fc47e3ce96835f0cfa04/runs/2026-10-14-receipt-scanner-cheap-models.md)).
-- **Sonnet 5.5 builds** in the owner's daily use (2026-11-12), without a write-up.
-- **The smallest tiers** (Haiku, GPT Luna, Muse Ember, the Flash models) are untested for building and probably too small for it; they suit `smol`.
+- **Plan with a strong model.** Cheap models plan badly: they fill business gaps with silent defaults and state unchecked facts.
+- **Build with a cheaper one.** Building is most of the cost, and a mid-tier model builds well from a strong plan with an independent review behind it.
+- **The smallest tiers** (Haiku, GPT Luna, Muse Ember, the Flash models) are probably too small for building; they suit `smol`.
 
 ## When to swap in GLM-5.4
 
-GLM-5.4 (`zai/glm-5.4`) is on Z.ai's Coding Plan only, not yet on its API or OpenRouter, so the Alternatives stack uses GLM-5.3. With the Coding Plan, set `task` to `zai/glm-5.4`. It hasn't had a run yet.
+GLM-5.4 (`zai/glm-5.4`) is on Z.ai's Coding Plan only, not yet on its API or OpenRouter, so the Alternatives stack uses GLM-5.3. With the Coding Plan, set `task` to `zai/glm-5.4`.
