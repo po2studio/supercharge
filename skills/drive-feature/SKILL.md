@@ -11,7 +11,7 @@ The issue links to the spec on the feature branch. With `issues: none` you are g
 
 ## Drive
 
-- Start a fresh builder for each unticked slice, in the spec's order and in parallel where it marks. Each runs `build-slice` in its own worktree, on a branch from the feature branch. Where the ADE has its own skill for worktrees or sessions, use that; otherwise the harness's.
+- Start a fresh builder for each unticked slice, in the spec's order and in parallel where it marks. Each runs `build-slice` in its own worktree, on a branch from the feature branch. Where the ADE has its own skill for worktrees or sessions, use that; otherwise the harness's. A builder or reviewer started as its own session, not a subagent, starts on the default model: pass the one the harness sets for its role.
 - Relay a builder's question to the human and the answer back. Keep the other slices going.
 - If the human changes the plan, update the spec and tell the builders it affects.
 

@@ -14,7 +14,7 @@
 
 ## Runtime
 
-The skills run in omp and in Claude Code, and name roles, never tools or models: a fresh builder subagent per slice, a reviewer with a fresh context on a different model where the harness has one, and a worktree per builder. Each harness supplies these its own way: omp with its agents and the model roles behind them, Claude Code with its subagents and their worktree isolation (see the [models guide](guide/models.md)). Where an ADE has its own skill for worktrees or sessions, such as Orca, the agents use that; otherwise the harness's. Only `drive-feature` ticks a slice, so two writers never overwrite each other's tick. The `brain` binary is the only code the bundle executes.
+The skills run in omp and in Claude Code, and name roles, never tools or models: a fresh builder subagent per slice, a reviewer with a fresh context on a different model where the harness has one, and a worktree per builder. Each harness supplies these its own way: omp with its agents and the model roles behind them, Claude Code with its subagents and their worktree isolation (see the [models guide](guide/models.md)). Where an ADE has its own skill for worktrees or sessions, such as Orca, the agents use that; otherwise the harness's. A builder or reviewer the ADE starts as its own session takes the session's default model, not its role's, so the orchestrator passes the role's model at the launch. Only `drive-feature` ticks a slice, so two writers never overwrite each other's tick. The `brain` binary is the only code the bundle executes.
 
 ## Distribution
 

@@ -95,11 +95,11 @@ if pins.exists():
                 )
 
 # One word budget per skill folder, over all its Markdown, so a skill stays as short as it was made. The three
-# workflow skills' budgets add up to 1,523, under the cap of 1,550 ([feature 0006]). Raising one is a visible change in a diff.
+# workflow skills' budgets add up to 1,549, under the cap of 1,550 ([feature 0006]). Raising one is a visible change in a diff.
 WORD_BUDGETS = {
     "brain": 500,
     "build-slice": 274,
-    "drive-feature": 536,
+    "drive-feature": 562,
     "supercharge": 713,
 }
 for folder in sorted(skill.parent for skill in root.glob("skills/*/SKILL.md")):

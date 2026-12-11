@@ -18,6 +18,14 @@ Without `task`, builders run on `default`; without `smol`, so do the small jobs,
 
 Model IDs take the provider prefix omp needs: `anthropic/`, `openai-codex/` (a ChatGPT subscription; use `openai/` with an API key), `google/`, and `openrouter/` for models reached through OpenRouter. The stacks use the IDs in omp's model list on 2026-11-24.
 
+Version numbers are spelled the provider's way: `anthropic/` IDs use dashes (`anthropic/claude-sonnet-5-5`), while `openai-codex/` and `openrouter/` IDs use dots (`openai-codex/gpt-6.2-sol`, `openrouter/anthropic/claude-sonnet-5.5`). An ID must match omp's list exactly, and `omp config get modelRoles` only shows what you typed: look each one up with `omp models find`, for example `omp models find sonnet-5`.
+
+## In an ADE
+
+An ADE such as Orca can start a builder or a reviewer as a session of its own, in its own workspace, instead of as a subagent. That session runs on `default`, whatever `task` and `slow` say: omp gives those to its own subagents only. So `drive-feature` has the orchestrator pass the role's model when it starts one. In Orca that is `--model @task` for a builder and `--model @slow` for a reviewer, and `orca orchestration worker-list` shows the model each worker runs on.
+
+Orca has no model setting for this: the model is chosen at each launch, and a launch that names none takes `default`.
+
 ## In Claude Code
 
 There are no model roles: the session runs on the model you pick (`/model`), and it picks each subagent's model when it starts one. The skills ask only for a reviewer on a different model from the builder where there is one. To fix the models, say so in your project's `AGENTS.md`, for example "Builders run on `sonnet`, reviewers on `opus`": that is the Anthropic stack, on those aliases rather than the exact versions the README names. A reviewer from a different company is omp-only.
