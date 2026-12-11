@@ -5,7 +5,7 @@ Supercharge is a skill bundle for omp and Claude Code.
 - [docs/PRODUCT.md](docs/PRODUCT.md): what the bundle does, its core flows and rules
 - [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md): how it's built and distributed, and what lives where
 - `docs/features/`: specs; `docs/adr/`: decisions
-- `docs/guide/`: the user guide: `usage.md`, `config.md`, `models.md`, `brain.md`
+- `docs/guide/`: the user guide: `usage.md`, `config.md`, `models.md`, `brain.md`, `security.md`
 
 ## Checks
 
