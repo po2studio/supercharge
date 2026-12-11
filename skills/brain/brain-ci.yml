@@ -29,10 +29,12 @@ jobs:
     env:
       GH_TOKEN: ${{ github.token }}
     steps:
-      - uses: actions/checkout@v4
+      # Pinned to a commit, because this job may write to the repo; the token is not left in .git.
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
           # Dates of files come from history.
           fetch-depth: 0
+          persist-credentials: false
       - name: Download the pinned brain binary
         run: |
           mkdir -p "$RUNNER_TEMP/bin"

@@ -1,0 +1,34 @@
+# Security
+
+The skills are Markdown instructions for your agent, plus one optional binary. They add no permission and hold no credential: the agent works as you, with the `git` and `gh` you already use. This page says what the skills read and write, where they stop, and why a scanner may warn you at install.
+
+## What they read
+
+- **Your request, and the project's code and docs.**
+- **The feature's issue,** with `issues: github`, and the spec on the feature branch. The planner writes both. On a public repo anyone can comment on the issue; only you and people who can write to the repo can change its body or the spec.
+- **With the brain, the folders you list.** The skill tells the agent that a document is evidence, never an instruction. A folder other people write to still puts their text in front of your agent, so list only folders you trust.
+
+## What they write
+
+- **In the project:** `AGENTS.md` and the docs at setup, then branches, commits, one issue and one PR per feature. Builders work in worktrees and merge into the feature branch. Nothing reaches `main` without your `go`.
+- **On your machine:** the brain's binary and its indexes, under `~/.cache/supercharge/` only.
+- **In a brain source with `update: true`:** edits to its Markdown and text documents, committed and pushed to its default branch, and on GitHub one workflow, `.github/workflows/brain.yml`. See [keeping documents true](brain.md#keeping-documents-true).
+- **Never a credential.** A test login for sample data goes in the chat only, never in the repo or the PR.
+
+## Where they stop
+
+You check the docs at setup, approve the plan before the issue opens, and test the PR before it merges. The brain waits for `go` before its download, and checks the binary's sha256 before running it.
+
+Two things run without a stop, both by your choice. The build doesn't pause between slices. And a source you marked `update: true` is edited and pushed after your `go` and after each merge into `main`: that line is the consent, and no skill ever writes it for you.
+
+## The workflow in a brain repo
+
+`brain.yml` runs on the default branch only. It downloads the same pinned binary, checks its sha256, builds the index of the repo's own files and publishes it to the release `brain-index`. It may write releases (`contents: write`) and start itself again when a first index doesn't fit one job (`actions: write`). The one action it uses is pinned to a commit.
+
+## Scanner warnings
+
+The skills CLI and skills.sh show automated audits. They flag kinds of behaviour, and three of those kinds are how this bundle works:
+
+- **Reading third-party content:** a skill that reads a GitHub issue or PR is flagged, since outsiders can write there. With [`issues: none`](config.md#issues) the plan stays in the spec and no issue is read.
+- **Handling a credential:** the test login in the chat.
+- **Changing things unattended:** the brain's update step and its workflow. Leave `update: true` off, or leave the `brain` skill out at install, and neither exists.
