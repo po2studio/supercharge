@@ -1,0 +1,4 @@
+# Tools this repo needs that a machine does not have everywhere. Only `brain/` needs Rust; CI
+# installs the same toolchain with dtolnay/rust-toolchain@stable.
+[tools]
+rust = "stable"
