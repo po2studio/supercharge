@@ -76,24 +76,24 @@ flowchart LR
 
 ## Model stacks
 
-Pick a stack, then paste its roles into `~/.omp/agent/config.yml`. The default, Mixed:
+Pick a stack, then paste its roles into `~/.omp/agent/config.yml`. The default, Mixed, is ChatGPT with Claude reviewing:
 
 ```yaml
 modelRoles:
-  default: anthropic/claude-opus-5-5      # plans and drives
-  task: anthropic/claude-sonnet-5-5       # builds
-  slow: openai-codex/gpt-6.2-sol          # reviews
-  smol: anthropic/claude-haiku-5-5        # session titles
+  default: openai-codex/gpt-6.3-astra     # plans and drives
+  task: openai-codex/gpt-6.2-sol          # builds
+  slow: anthropic/claude-opus-5-5         # reviews
+  smol: openai-codex/gpt-6-luna           # session titles
 ```
 
 | Stack | `default` plans | `task` builds | `slow` reviews | `smol` small jobs |
 |---|---|---|---|---|
-| **Mixed** (default) | Claude Opus 5.5 | Claude Sonnet 5.5 | GPT-6.2 Sol | Claude Haiku 5.5 |
+| **Mixed** (default) | GPT-6.3 Astra | GPT-6.2 Sol | Claude Opus 5.5 | GPT-6 Luna |
 | **Anthropic** | Claude Opus 5.5 | Claude Sonnet 5.5 | Claude Opus 5.5 | Claude Haiku 5.5 |
-| **OpenAI** | GPT-6.2 Astra | GPT-6.2 Sol | GPT-6.2 Astra | GPT-6 Luna |
+| **OpenAI** | GPT-6.3 Astra | GPT-6.2 Sol | GPT-6.3 Astra | GPT-6 Luna |
 | **Google** | Gemini 4 Carbon | Gemini 4 Neon | Gemini 4 Carbon | Gemini 4 Hydrogen |
-| **Meta** | Muse Wonder | Muse Spark 1.3 | Muse Wonder | Muse Ember |
-| **Alternatives**, on OpenRouter | Kimi K3.1 Pro | GLM-5.3 | Qwen4-Max | DeepSeek V4.1 Flash |
+| **Meta** | Muse Wonder | Muse Spark 1.3 | Muse Wonder | Muse Ember 1.1 |
+| **Alternatives**, on OpenRouter | Kimi K3.1 Pro | GLM-5.4 | Qwen4-Max | DeepSeek V4.1 Flash |
 
 <details>
 <summary>The other five stacks, as config</summary>
@@ -108,9 +108,9 @@ modelRoles:
 
 # OpenAI
 modelRoles:
-  default: openai-codex/gpt-6.2-astra
+  default: openai-codex/gpt-6.3-astra
   task: openai-codex/gpt-6.2-sol
-  slow: openai-codex/gpt-6.2-astra
+  slow: openai-codex/gpt-6.3-astra
   smol: openai-codex/gpt-6-luna
 
 # Google
@@ -125,12 +125,12 @@ modelRoles:
   default: openrouter/meta/muse-wonder
   task: openrouter/meta/muse-spark-1.3
   slow: openrouter/meta/muse-wonder
-  smol: openrouter/meta/muse-ember
+  smol: openrouter/meta/muse-ember-1.1
 
 # Alternatives, on OpenRouter
 modelRoles:
   default: openrouter/moonshotai/kimi-k3.1-pro
-  task: openrouter/z-ai/glm-5.3
+  task: openrouter/z-ai/glm-5.4
   slow: openrouter/qwen/qwen4-max
   smol: openrouter/deepseek/deepseek-v4.1-flash
 ```
@@ -139,7 +139,7 @@ modelRoles:
 
 Check with `omp config get modelRoles`. `openai-codex/` is the ChatGPT subscription; with an API key use `openai/`.
 
-Claude Code has no model roles: the session runs on the model you pick, and it picks its subagents' models unless your `AGENTS.md` names them. Prices and when to swap in GLM-5.4: [models guide](docs/guide/models.md).
+Claude Code has no model roles: the session runs on the model you pick, and it picks its subagents' models unless your `AGENTS.md` names them. Prices: [models guide](docs/guide/models.md).
 
 ## The brain
 

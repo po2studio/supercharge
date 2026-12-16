@@ -14,9 +14,9 @@ There are three, and they need different things:
 
 The skills name roles, and in omp the orchestrator picks the agent (`task` for a builder, `reviewer` for a reviewer), never the model: omp's model roles set each agent's model. The session (planning and orchestrating) runs on `default`, builders on `task`, the reviewer on `slow`, and small jobs (session titles) on `smol`. Set them in `~/.omp/agent/config.yml` and check with `omp config get modelRoles`.
 
-Without `task`, builders run on `default`; without `smol`, so do the small jobs, at the planning model's price. Keep `task` and `slow` different. On a subscription, choose by quota rather than price: a cheaper builder still saves most of it, because building uses most of the tokens.
+Without `task`, builders run on `default`; without `smol`, so do the small jobs, at the planning model's price. Keep `task` and `slow` different. On a subscription, choose by quota rather than price: a cheaper builder still saves most of it, because building uses most of the tokens. That is why Mixed puts everything but the reviewer on a ChatGPT subscription: reviewing uses few tokens, so a smaller Claude plan covers it.
 
-Model IDs take the provider prefix omp needs: `anthropic/`, `openai-codex/` (a ChatGPT subscription; use `openai/` with an API key), `google/`, and `openrouter/` for models reached through OpenRouter. The stacks use the IDs in omp's model list on 2026-11-24.
+Model IDs take the provider prefix omp needs: `anthropic/`, `openai-codex/` (a ChatGPT subscription; use `openai/` with an API key), `google/`, and `openrouter/` for models reached through OpenRouter. The stacks use the IDs in omp's model list on 2026-12-16.
 
 Version numbers are spelled the provider's way: `anthropic/` IDs use dashes (`anthropic/claude-sonnet-5-5`), while `openai-codex/` and `openrouter/` IDs use dots (`openai-codex/gpt-6.2-sol`, `openrouter/anthropic/claude-sonnet-5.5`). An ID must match omp's list exactly, and `omp config get modelRoles` only shows what you typed: look each one up with `omp models find`, for example `omp models find sonnet-5`.
 
@@ -32,35 +32,32 @@ There are no model roles: the session runs on the model you pick (`/model`), and
 
 ## Prices
 
-Per million tokens, input / output, from omp's model list on 2026-11-24. Prices change; check yours.
+Per million tokens, input / output, from omp's model list on 2026-12-16. Prices change; check yours.
 
 | Model | In / out |
 |---|---|
 | Claude Opus 5.5 | $4 / $20 |
 | Claude Sonnet 5.5 | $2 / $10 |
 | Claude Haiku 5.5 | $0.10 / $0.50 |
-| GPT-6.2 Astra | $8 / $40 |
+| GPT-6.3 Astra | $8 / $40 |
 | GPT-6.2 Sol | $2 / $10 |
 | GPT-6 Luna | $0.10 / $0.50 |
-| Gemini 4 Carbon | $2 / $10, then $4 / $20 from 30 November |
+| Gemini 4 Carbon | $4 / $20 |
 | Gemini 4 Neon | $3 / $15 |
 | Gemini 4 Hydrogen | $1.50 / $7.50 |
 | Muse Wonder | $4 / $20 |
 | Muse Spark 1.3 | $1.25 / $4.25 |
-| Muse Ember | $0.10 / $0.50 |
-| Kimi K3.1 Pro | $0.24 / $8.40 |
-| GLM-5.3 | $0.07 / $1.40 |
+| Muse Ember 1.1 | $0.07 / $0.35 |
+| Kimi K3.1 Pro | $0.21 / $8.10 |
+| GLM-5.4 | $1.40 / $4.40 |
 | Qwen4-Max | $1.43 / $4.28 |
-| DeepSeek V4.1 Flash | $0.14 / $0.42 |
+| DeepSeek V4.1 Flash | $0.05 / $0.48 |
 
-Claude Fable 5.2 (`anthropic/claude-fable-5-2`, $8 / $40) is stronger than Opus, but we recommend Opus for `default`: that session also orchestrates the build, which is mostly waiting and relaying, and Fable costs twice as much. Left out on purpose: Mythos 5.2 (vetted organisations only), and Muse Wonder Full (needs a subscription; Muse Wonder is API-only).
+Claude Fable 5.2 (`anthropic/claude-fable-5-2`, $8 / $40) is stronger than Opus, but the Anthropic stack plans on Opus: that session also orchestrates the build, which is mostly waiting and relaying, and Fable costs twice as much. Left out on purpose: Mythos 5.2 (vetted organisations only), and Muse Wonder Full (needs a subscription; Muse Wonder is API-only).
 
 ## How to choose
 
 - **Plan with a strong model.** Cheap models plan badly: they fill business gaps with silent defaults and state unchecked facts.
 - **Build with a cheaper one.** Building is most of the cost, and a mid-tier model builds well from a strong plan with an independent review behind it.
 - **The smallest tiers** (Haiku, GPT Luna, Muse Ember, the Flash models) are probably too small for building; they suit `smol`.
-
-## When to swap in GLM-5.4
-
-GLM-5.4 (`zai/glm-5.4`) is on Z.ai's Coding Plan only, not yet on its API or OpenRouter, so the Alternatives stack uses GLM-5.3. With the Coding Plan, set `task` to `zai/glm-5.4`.
+- **Cheaper still:** the Alternatives stack's builder, GLM-5.4, costs 20 times GLM-5.3 on input. To save more, set `task` to `openrouter/z-ai/glm-5.3`.
