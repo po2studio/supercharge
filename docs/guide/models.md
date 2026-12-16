@@ -59,5 +59,6 @@ Claude Fable 5.2 (`anthropic/claude-fable-5-2`, $8 / $40) is stronger than Opus,
 
 - **Plan with a strong model.** Cheap models plan badly: they fill business gaps with silent defaults and state unchecked facts.
 - **Build with a cheaper one.** Building is most of the cost, and a mid-tier model builds well from a strong plan with an independent review behind it.
+- **Reasoning effort:** start with the default. Raise it for a particularly difficult task, not for the whole stack.
 - **The smallest tiers** (Haiku, GPT Luna, Muse Ember, the Flash models) are probably too small for building; they suit `smol`.
 - **Cheaper still:** the Alternatives stack's builder, GLM-5.4, costs 20 times GLM-5.3 on input. To save more, set `task` to `openrouter/z-ai/glm-5.3`.
