@@ -1,6 +1,6 @@
 ---
 name: drive-feature
-description: Builds a planned feature from its issue. Use when the human starts a feature issue or runs /drive-feature with an issue or a spec. Starts a builder per slice, has each reviewed once, and hands over one PR to test.
+description: Builds a planned feature. Use on planner handoff, when the human starts an issue, or when they run /drive-feature to start or resume. Starts a builder per slice, has each reviewed once, and hands over one PR to test.
 ---
 
 # drive-feature

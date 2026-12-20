@@ -1,6 +1,6 @@
 ---
 name: supercharge
-description: Plans a feature from a request. Use when the human runs /supercharge or asks to plan a feature, a change or a fix. Sets the project's docs up on first use, writes a spec and opens one issue. Makes a tiny change itself.
+description: Plans a feature from a request. Use when the human runs /supercharge or asks to plan a feature, a change or a fix. Sets up project docs and publishes approved plans. Makes a tiny change itself.
 ---
 
 # supercharge
@@ -25,11 +25,12 @@ Small, obvious and low-risk? Skip the plan. Make the change here, tests first, w
 
 ## Plan
 
-1. **Spec.** Write `docs/features/NNNN-short-slug.md` from `spec-template.md`: why, what changes, acceptance criteria someone can observe, out of scope. Say what and why, and only what was asked; the how is the builder's.
-2. **Slices.** One. A builder can build a whole small app in one go, and every extra slice costs a build, a review and a fix: cut only work much bigger than that. If you cut, each slice works end to end and has its own acceptance criteria; mark which can run in parallel.
-3. **ADRs.** A hard-to-reverse decision gets `docs/adr/NNNN-short-slug.md`: status, context, decision, consequences. It is `proposed` until the human signs off. An accepted ADR is never edited, only superseded by a new one.
-4. **Stop.** Show the human the plan, the ADRs and your questions in one message, each question with your default. Say what to check and what `go` does.
-5. **On `go`.** Commit the spec and ADRs to a new branch `feature/NNNN-short-slug` and push it. Open one issue from `issue-template.md`, short and written for a human, and tell the human to start it in a fresh session. With `issues: none`, the slice checklist stays in the spec instead, and the human runs `/drive-feature` with the spec's path and branch.
+1. **Spec.** For each feature, write `docs/features/NNNN-short-slug.md` from `spec-template.md`: why, what changes, observable acceptance criteria, out of scope. Say only what was asked; the builder decides how.
+2. **Slices.** One unless the work is much bigger than a small app: each extra slice costs a build, review and fix. Each slice works end to end with its own acceptance criteria; mark what can run in parallel.
+3. **ADRs.** Record hard-to-reverse decisions in `docs/adr/NNNN-short-slug.md`: status, context, decision, consequences. Keep them `proposed` until sign-off. Supersede accepted ADRs, never edit them.
+4. **Stop.** Show the plan, ADRs and questions with defaults in one message. Say what to check and whether `go` publishes and starts one feature here or only publishes several. Wait for approval.
+5. **On `go`.** Commit and push each spec and its ADRs on its own new `feature/NNNN-short-slug` branch. Open one short, human-first issue per feature from `issue-template.md`. With `issues: none`, skip issues and keep each slice checklist in its spec.
+6. **Kickoff.** For one spec, load and follow `drive-feature` in this session with its issue URL (or its spec path and branch without issues). For several, start none; give one `/drive-feature <issue URL>` or `/drive-feature <spec path> <branch>` per feature to run in its own fresh session.
 
 ## Rules
 
