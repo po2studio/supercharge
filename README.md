@@ -14,15 +14,12 @@
 ```text
 you     /supercharge export a month's receipts as a CSV
 
-agent   Spec 0004, one slice.
-        One question (default in brackets):
-        amounts in the receipt's currency, or converted? [receipt's]
+agent   Spec 0004, one slice. Reply go to build here.
+        Amounts in the receipt's currency or converted? [receipt's]
 
 you     go
 
-agent   Issue #41 opened. Start it in a fresh session.
-
-        (in that session)
+agent   Issue #41 opened. Building now.
 
 agent   Built tests first, each criterion checked in the browser,
         reviewed once by a different model: one finding, fixed.
@@ -55,10 +52,10 @@ That's the whole install: no plugin, settings or hooks, and nothing beyond `git`
 
 ## Use
 
-Run `/supercharge <request>` in your project. The first time, it writes `AGENTS.md` and the docs for you to check. Then:
+Run `/supercharge <request>`. On first use, check the `AGENTS.md` and docs it writes. Then:
 
-1. **Plan.** It stops with the plan and its questions. `go` opens one issue.
-2. **Build.** Start the issue in a fresh session, or run `/drive-feature <issue URL>`.
+1. **Plan.** Check the plan and questions. `go` opens one issue per feature.
+2. **Build.** One feature starts here automatically. For several, run each supplied command in a fresh session.
 3. **Test.** One PR to try. `go` merges it.
 
 Every stop says what to check and what `go` does. A tiny change skips the plan. See the [usage guide](docs/guide/usage.md).

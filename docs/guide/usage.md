@@ -16,15 +16,22 @@ A tiny change (small, obvious and low-risk) skips the plan: the agent makes it o
 
 Otherwise it plans:
 
-- **A spec** in `docs/features/`: why, what changes, acceptance criteria you can observe, and what's out of scope.
+- **A spec per feature** in `docs/features/`: why, what changes, acceptance criteria you can observe, and what's out of scope.
 - **Slices:** one. A builder can build a whole small app in one go, and every extra slice costs a build, a review and a fix, so the plan cuts only work much bigger than that. When it cuts, each slice works end to end and has its own acceptance criteria, and the plan marks which can run in parallel.
 - **ADRs** for the decisions that are hard to reverse. Each waits for you to sign off, and an accepted one is never edited, only superseded by a new one.
 
-It stops once, with the plan, the ADRs and its questions, each with a default. It asks where a wrong guess would record wrong data or be hard to undo; the rest it decides, and writes down as assumptions in the spec. Reply `go`, or say what to change. On `go` it commits the spec and ADRs to a feature branch and opens one issue. With `issues: none` there is no issue, and the slice checklist stays in the spec.
+It stops with the plan, the ADRs and its questions, each with a default. It asks where a wrong guess would record wrong data or be hard to undo; the rest it decides, and writes down as assumptions in the spec. It tells you whether `go` will start a build. Reply `go`, or say what to change.
+
+On `go` it pushes each spec and its ADRs to that feature's branch and opens one issue per feature. With `issues: none` there are no issues, and each slice checklist stays in its spec.
 
 ## Build
 
-Start the issue from your ADE, or run `/drive-feature <issue URL>`, in a fresh session. With `issues: none`, give it the spec's path and branch instead. The session is the orchestrator: it writes no code and reads no diffs.
+- **One feature:** the build starts in the planning session as soon as the plan is published, even if the feature has several slices.
+- **Several features:** no build starts. You get one command per feature. Run each in its own fresh session when you're ready.
+
+To start or resume manually, start the issue from your ADE or run `/drive-feature <issue URL>`. With `issues: none`, run `/drive-feature <spec path> <branch>` instead.
+
+The session orchestrates the build: it writes no code and reads no diffs.
 
 - **A builder per slice,** each a fresh subagent in its own worktree, in parallel where the plan marks. The builder uses TDD: it writes a test, sees it fail, then writes the code to make it pass. Which tests to write is the builder's call. Before it reports, it checks each acceptance criterion the way a user would, for example in a browser. The setup and security the project needs are the builder's job, whether or not the spec names them.
 - **One review per slice,** by a reviewer with a fresh context, on a different model where your harness has one. A finding names the acceptance criterion it breaks, a security hole, or the way a user loses data or gets stuck; a case that needs rare timing or input nobody would type is only a note. The builder fixes the findings once, or says why one is wrong, and then the orchestrator decides. There is no second review.
