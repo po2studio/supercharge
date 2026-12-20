@@ -12,7 +12,7 @@ One more key is optional and never written by `supercharge`: `brain:`, the outsi
 
 ## `issues`
 
-Where a feature's issue lives: `github`, another tracker your agent can reach, or `none`. With `none` the slice checklist stays in the spec. One feature still starts on approval. For separate starts or to resume, use `/drive-feature <spec path> <branch>`.
+Where a feature's issue lives: `github`, another tracker your agent can reach, or `none`. With `none` the orchestrator records progress in the spec on the feature branch. One feature still starts on approval. For separate starts or to resume, use `/swarm-feature <spec path> <branch>`.
 
 ## `docs`
 

@@ -1,23 +1,23 @@
 ---
 name: build-slice
-description: Builds one slice of a planned feature, tests first. Use when drive-feature starts a builder for a slice. Checks each acceptance criterion the way a user would, and reports to the orchestrator.
+description: Builds one slice of a planned feature, tests first. Use when swarm-feature assigns a builder work or sends findings to fix.
 ---
 
 # build-slice
 
-Build only this slice, so it works end to end. The spec is binding but not complete: the setup and security such a project needs are yours, asked or not.
+Build only your assignment. Keep the code simple and maintainable. The spec is binding but not complete: include the setup and security your work needs, asked or not.
 
 ## Build
 
-1. Use TDD: write a test, see it fail, then write code to make it pass.
+1. Use TDD: write a test, see it fail, make it pass, then refactor with the tests green.
 2. Keep "How to review" in `AGENTS.md` true: where there is something to run, one command starts it with sample data, and a test login if it needs one. Edit no other doc: the orchestrator writes them from your report.
-3. Before you report, check each acceptance criterion the way a user would, for example in a browser.
+3. Check your assignment against its definition of done and run the relevant project checks.
 
-## Report
+## Merge and report
 
-Once the project's checks pass, tell the orchestrator what you built, what you checked and couldn't, your assumptions, and what changed for users or in the architecture. Then wait.
+When the checks pass, merge into the feature branch without a PR or a slice review. Tell the orchestrator what you built, what you checked and couldn't, your assumptions, and what changed for users or in the architecture. Include that report in the merge commit.
 
-You get one review. Fix its findings in one pass; if one is wrong, say why and wait for the orchestrator's decision. Then merge into the feature branch, with the checks passing and your report in the merge commit message, and say so.
+If sent findings from feature verification, fix them in one pass, check, merge and report as above. If a finding is wrong, say why for the orchestrator to decide.
 
 ## Rules
 

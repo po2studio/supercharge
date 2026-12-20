@@ -25,12 +25,11 @@ Small, obvious and low-risk? Skip the plan. Make the change here, tests first, w
 
 ## Plan
 
-1. **Spec.** For each feature, write `docs/features/NNNN-short-slug.md` from `spec-template.md`: why, what changes, observable acceptance criteria, out of scope. Say only what was asked; the builder decides how.
-2. **Slices.** One unless the work is much bigger than a small app: each extra slice costs a build, review and fix. Each slice works end to end with its own acceptance criteria; mark what can run in parallel.
-3. **ADRs.** Record hard-to-reverse decisions in `docs/adr/NNNN-short-slug.md`: status, context, decision, consequences. Keep them `proposed` until sign-off. Supersede accepted ADRs, never edit them.
-4. **Stop.** Show the plan, ADRs and questions with defaults in one message. Say what to check and whether `go` publishes and starts one feature here or only publishes several. Wait for approval.
-5. **On `go`.** Commit and push each spec and its ADRs on its own new `feature/NNNN-short-slug` branch. Open one short, human-first issue per feature from `issue-template.md`. With `issues: none`, skip issues and keep each slice checklist in its spec.
-6. **Kickoff.** For one spec, load and follow `drive-feature` in this session with its issue URL (or its spec path and branch without issues). For several, start none; give one `/drive-feature <issue URL>` or `/drive-feature <spec path> <branch>` per feature to run in its own fresh session.
+1. **Spec.** For each feature, write `docs/features/NNNN-short-slug.md` from `spec-template.md`: why, what changes, observable acceptance criteria for the whole feature, out of scope. Say only what was asked. Leave the division of work to the orchestrator.
+2. **ADRs.** Record hard-to-reverse decisions in `docs/adr/NNNN-short-slug.md`: status, context, decision, consequences. Keep them `proposed` until sign-off. Supersede accepted ADRs, never edit them.
+3. **Stop.** Show the plan, ADRs and questions with defaults in one message. Say what to check and whether `go` publishes and starts one feature here or only publishes several. Wait for approval.
+4. **On `go`.** Commit and push each spec and its ADRs on its own new `feature/NNNN-short-slug` branch. Open one short, human-first issue per feature from `issue-template.md` unless `issues: none`.
+5. **Kickoff.** For one spec, load and follow `swarm-feature` in this session with its issue URL (or its spec path and branch without issues). For several, start none; give one `/swarm-feature <issue URL>` or `/swarm-feature <spec path> <branch>` per feature to run in its own fresh session.
 
 ## Rules
 
