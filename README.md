@@ -14,7 +14,7 @@
 ```text
 you     /supercharge export a month's receipts as a CSV
 
-agent   Spec 0004, one slice. Reply go to build here.
+agent   Spec 0004 ready. Reply go to build here.
         Amounts in the receipt's currency or converted? [receipt's]
 
 you     go
@@ -35,7 +35,7 @@ you     go
 Three skills that take a request from one line to tested code in one PR. Left alone, a strong agent builds what you asked and tells you afterwards what it decided. With these skills:
 
 - **It asks only what matters.** A decision that would record wrong data or be hard to undo comes to you with the plan, before any code. Everything else it decides and writes down, so you don't answer twenty-five questions about details.
-- **It checks its own work.** Built tests first, each acceptance criterion checked the way a user would, then reviewed by a different model where there is one.
+- **It checks its own work.** Builders write tests first. Two fresh agents review the integrated code and try every acceptance criterion in parallel.
 - **You get something to test.** One PR, with numbered steps, sample data and a login.
 - **The project remembers.** Docs and ADRs are kept true, so the next session knows why things are the way they are.
 
@@ -64,10 +64,10 @@ Every stop says what to check and what `go` does. A tiny change skips the plan. 
 
 ```mermaid
 flowchart LR
-    A["Your request"] --> B["Plan<br>spec, slices,<br>your check"]
-    B --> C["Build<br>a builder per slice,<br>tests first"]
-    C --> D["Review<br>another model,<br>one fix pass"]
-    D --> E["One PR<br>you test"]
+    A["Your request"] --> B["Plan<br>approve the outcome"]
+    B --> C["Swarm<br>split work,<br>build tests first"]
+    C --> D["Code review"] & T["Acceptance testing"]
+    D & T --> E["One PR<br>you test"]
     E --> F["Your go"]
 ```
 

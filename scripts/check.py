@@ -99,7 +99,7 @@ if pins.exists():
 WORD_BUDGETS = {
     "brain": 500,
     "build-slice": 274,
-    "drive-feature": 562,
+    "swarm-feature": 562,
     "supercharge": 713,
 }
 for folder in sorted(skill.parent for skill in root.glob("skills/*/SKILL.md")):
@@ -110,7 +110,7 @@ for folder in sorted(skill.parent for skill in root.glob("skills/*/SKILL.md")):
         errors.append(f"skills/{name}: {words} words, over its budget of {WORD_BUDGETS[name]}")
 # The workflow skills name roles, never a harness, ADE or model the README and the guide name ([ADR 0009]).
 NAMED = r"\b(omp|claude|codex|orca|sonnet|opus|haiku|fable|mythos|gpt|gemini|muse|kimi|glm|qwen|deepseek|gh)(?![a-z])"
-for name in ("supercharge", "drive-feature", "build-slice"):
+for name in ("supercharge", "swarm-feature", "build-slice"):
     for doc in sorted(f for f in (root / "skills" / name).rglob("*") if f.is_file()):
         for word in sorted({found.lower() for found in re.findall(NAMED, doc.read_text(errors="ignore"), re.I)}):
             errors.append(f"{doc.relative_to(root)}: names {word}; a workflow skill names roles, not tools or models")
