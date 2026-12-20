@@ -1,5 +1,7 @@
 # 0011: Prefer authoritative answers and make brain permissions clear
 
+Issue: [#127](https://github.com/po2studio/supercharge/issues/127)
+
 ## Why
 A newer draft can contradict an accepted decision. Treating the newest file as the answer can silently turn a proposal into a project rule. People opting into document updates should also know what can be pushed to a GitHub source.
 
