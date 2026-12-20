@@ -17,31 +17,31 @@ A tiny change (small, obvious and low-risk) skips the plan: the agent makes it o
 Otherwise it plans:
 
 - **A spec per feature** in `docs/features/`: why, what changes, acceptance criteria you can observe, and what's out of scope.
-- **Slices:** one. A builder can build a whole small app in one go, and every extra slice costs a build, a review and a fix, so the plan cuts only work much bigger than that. When it cuts, each slice works end to end and has its own acceptance criteria, and the plan marks which can run in parallel.
 - **ADRs** for the decisions that are hard to reverse. Each waits for you to sign off, and an accepted one is never edited, only superseded by a new one.
 
 It stops with the plan, the ADRs and its questions, each with a default. It asks where a wrong guess would record wrong data or be hard to undo; the rest it decides, and writes down as assumptions in the spec. It tells you whether `go` will start a build. Reply `go`, or say what to change.
 
-On `go` it pushes each spec and its ADRs to that feature's branch and opens one issue per feature. With `issues: none` there are no issues, and each slice checklist stays in its spec.
+On `go` it pushes each spec and its ADRs to that feature's branch and opens one issue per feature unless `issues: none`. You approve the outcome. The division of work comes later.
 
 ## Build
 
-- **One feature:** the build starts in the planning session as soon as the plan is published, even if the feature has several slices.
+- **One feature:** the build starts in the planning session as soon as the plan is published.
 - **Several features:** no build starts. You get one command per feature. Run each in its own fresh session when you're ready.
 
-To start or resume manually, start the issue from your ADE or run `/drive-feature <issue URL>`. With `issues: none`, run `/drive-feature <spec path> <branch>` instead.
+To start or resume manually, start the issue from your ADE or run `/swarm-feature <issue URL>`. With `issues: none`, run `/swarm-feature <spec path> <branch>` instead. Use these commands even for older plans. If you installed the skills individually, install `swarm-feature` alongside the updated planner and builder.
 
 The session orchestrates the build: it writes no code and reads no diffs.
 
-- **A builder per slice,** each a fresh subagent in its own worktree, in parallel where the plan marks. The builder uses TDD: it writes a test, sees it fail, then writes the code to make it pass. Which tests to write is the builder's call. Before it reports, it checks each acceptance criterion the way a user would, for example in a browser. The setup and security the project needs are the builder's job, whether or not the spec names them.
-- **One review per slice,** by a reviewer with a fresh context, on a different model where your harness has one. A finding names the acceptance criterion it breaks, a security hole, or the way a user loses data or gets stuck; a case that needs rare timing or input nobody would type is only a note. The builder fixes the findings once, or says why one is wrong, and then the orchestrator decides. There is no second review.
-- **The slice is merged** into the feature branch, with no PR of its own, and ticked on the issue, or in the spec. If the session ends, a fresh one resumes from the unticked slices.
+- **Divide the work.** The orchestrator chooses the fastest way to deliver maintainable code. It can use one builder, run several in parallel or change the split as it learns. A slice might be just the CSV writer or the whole export flow.
+- **Build and merge.** Each fresh builder gets its own worktree, context and a clear definition of done. It writes a failing test, makes it pass, then refactors. Builders handle setup and security, run the relevant checks, merge into the feature branch and report. A tick means merged, not yet verified as a feature.
+- **Verify the whole feature.** Two fresh agents work in parallel on the same revision. A reviewer checks the complete change for correctness, security and maintainability, using a different model from the builders where available. A tester tries every criterion as a user would, in a browser for a web UI, and reports evidence or what couldn't be checked.
+- **Fix once.** The responsible builders address findings in parallel where possible. The orchestrator settles disputes and has failed checks rerun on the combined result. There's no second review.
 
 A builder's question comes to you through the session, and the other slices keep going. Otherwise the build doesn't stop until the PR; to stop more often, say so in the request, for example "stop after each slice". To change the plan mid-build, tell the session: it updates the spec and tells the builders it affects.
 
 ## Test
 
-When every slice is merged, the session updates the docs the feature made untrue and opens one PR. You get:
+After verification, the session updates the docs the feature made untrue and opens one PR. You get:
 
 - **Numbered testing steps** from the acceptance criteria, each with what you should see, including what only you can check, such as a real device or real files.
 - **A place to try it,** where there is something to run: the PR's preview where your CI deploys one, otherwise a dev server it starts, with sample data.
@@ -51,4 +51,4 @@ The PR says what shipped, the assumptions made, and any review finding that wasn
 
 ## The issue
 
-One issue per feature, written for you first: the command that builds it, why, what changes, the slices as a checklist, and a link to the spec, which holds the acceptance criteria. The checklist shows how far the feature is.
+The issue starts with the command, why, what changes and a link to the spec. The spec holds the acceptance criteria. During the build only the orchestrator updates the checklist of work, verification and outstanding fixes. With `issues: none`, that checklist lives in the spec on the feature branch. A fresh session uses the checklist and branch to pick up unfinished work without the original chat.

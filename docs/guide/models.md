@@ -4,15 +4,14 @@ The [README](../../README.md#model-stacks) has six ready-made stacks. This page 
 
 ## The jobs
 
-There are three, and they need different things:
-
-- **Planning and orchestrating** (`supercharge`, `drive-feature`): judgement about the business, such as which questions to ask, safe defaults, and checking facts. It uses fewer tokens than building, so a strong model pays off here.
+- **Planning and orchestrating** (`supercharge`, `swarm-feature`): judgement about the business, such as which questions to ask, safe defaults, and checking facts. It uses fewer tokens than building, so a strong model pays off here.
 - **Building** (`build-slice`): good technical judgement. It uses most of the tokens, so this is where a cheaper model pays off.
-- **Reviewing** (a fresh subagent): an independent check, once per slice. A different model from the builder where your harness has one, ideally from a different company. It's cheap.
+- **Reviewing** (a fresh subagent): one independent review of the integrated feature. A different model from the builders where your harness has one, ideally from a different company.
+- **Acceptance testing** (another fresh subagent): in parallel with review, try the feature as a user and report evidence for each criterion.
 
 ## Roles in omp
 
-The skills name roles, and in omp the orchestrator picks the agent (`task` for a builder, `reviewer` for a reviewer), never the model: omp's model roles set each agent's model. The session (planning and orchestrating) runs on `default`, builders on `task`, the reviewer on `slow`, and small jobs (session titles) on `smol`. Set them in `~/.omp/agent/config.yml` and check with `omp config get modelRoles`.
+The skills name roles, and in omp the orchestrator picks the agent (`task` for a builder or tester, `reviewer` for a reviewer), never the model: omp's model roles set each agent's model. The session (planning and orchestrating) runs on `default`, builders and testers on `task`, the reviewer on `slow`, and small jobs (session titles) on `smol`. Set them in `~/.omp/agent/config.yml` and check with `omp config get modelRoles`.
 
 Without `task`, builders run on `default`; without `smol`, so do the small jobs, at the planning model's price. Keep `task` and `slow` different. On a subscription, choose by quota rather than price: a cheaper builder still saves most of it, because building uses most of the tokens. That is why Mixed puts everything but the reviewer on a ChatGPT subscription: reviewing uses few tokens, so a smaller Claude plan covers it.
 
@@ -22,7 +21,7 @@ Version numbers are spelled the provider's way: `anthropic/` IDs use dashes (`an
 
 ## In an ADE
 
-An ADE such as Orca can start a builder or a reviewer as a session of its own, in its own workspace, instead of as a subagent. That session runs on `default`, whatever `task` and `slow` say: omp gives those to its own subagents only. So `drive-feature` has the orchestrator pass the role's model when it starts one. In Orca that is `--model @task` for a builder and `--model @slow` for a reviewer, and `orca orchestration worker-list` shows the model each worker runs on.
+An ADE such as Orca can start a builder, tester or reviewer as a session of its own, in its own workspace, instead of as a subagent. That session runs on `default`, whatever `task` and `slow` say: omp gives those to its own subagents only. So `swarm-feature` has the orchestrator pass the role's model when it starts one. In Orca that is `--model @task` for a builder or tester and `--model @slow` for a reviewer, and `orca orchestration worker-list` shows the model each worker runs on.
 
 Orca has no model setting for this: the model is chosen at each launch, and a launch that names none takes `default`.
 
