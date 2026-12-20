@@ -1,6 +1,6 @@
 # 0008: Start a single feature in the planning session
 
-Issue: not opened yet.
+Issue: [#122](https://github.com/po2studio/supercharge/issues/122)
 
 ## Why
 After approving one feature, the human has to open a fresh session and start the issue they just approved. That costs a manual step even when there's no choice about what to start. With several features, separate sessions let the human choose when to start each one.
