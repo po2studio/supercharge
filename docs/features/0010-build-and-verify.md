@@ -1,5 +1,7 @@
 # 0010: Build where it pays and verify what ships
 
+Issue: [#126](https://github.com/po2studio/supercharge/issues/126)
+
 ## Why
 The person approving a feature wants maintainable code quickly, without paying for unnecessary handoffs or for a premium session to do every edit. Today the orchestrator can't build or read a diff, even to settle a dispute. After the one allowed fix pass, a fix can break a previously passing flow without an independent check.
 
