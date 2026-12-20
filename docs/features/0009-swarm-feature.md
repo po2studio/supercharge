@@ -1,5 +1,7 @@
 # 0009: Plan the outcome, swarm the build, verify the whole feature
 
+Issue: [#124](https://github.com/po2studio/supercharge/issues/124)
+
 ## Why
 The human wants a working feature as fast as possible and code that's easy to maintain. Today they approve a division of work before the build starts. Every slice has to demonstrate a user outcome and gets its own review and acceptance checks. That rules out useful ways to divide the work and leaves no one checking the assembled feature against the whole spec.
 
