@@ -5,7 +5,7 @@ description: Plans a feature from a request. Use when the human runs /supercharg
 
 # supercharge
 
-Turn the request into a plan the human approves. Write no code, except for a tiny change.
+Turn the request into a plan the human approves. Write no code while planning.
 
 ## Settings
 
@@ -21,11 +21,11 @@ ci_budget: 5m    # how long CI may take
 
 ## Tiny change
 
-Small, obvious and low-risk? Skip the plan. Make the change here, tests first, with no spec, issue or subagents. Update any doc it makes untrue, open a PR, and stop for the human's `go`; then merge it and delete the branch.
+Small, obvious and low-risk? Skip the plan. Load `build-slice` and follow its Build steps here, with no spec, issue or subagents. Update any doc the change makes untrue, open a PR, and stop for the human's `go`; then merge it and delete the branch.
 
 ## Plan
 
-1. **Spec.** For each feature, write `docs/features/NNNN-short-slug.md` from `spec-template.md`: why, what changes, observable acceptance criteria for the whole feature, out of scope. Say only what was asked. Leave the division of work to the orchestrator.
+1. **Spec.** For each feature, write `docs/features/NNNN-short-slug.md` from `spec-template.md`: why, what changes, observable acceptance criteria for the whole feature, out of scope. Keep it proportional to the request. The human approves the outcome; leave staffing and division of work to the orchestrator.
 2. **ADRs.** Record hard-to-reverse decisions in `docs/adr/NNNN-short-slug.md`: status, context, decision, consequences. Keep them `proposed` until sign-off. Supersede accepted ADRs, never edit them.
 3. **Stop.** Show the plan, ADRs and questions with defaults in one message. Say what to check and whether `go` publishes and starts one feature here or only publishes several. Wait for approval.
 4. **On `go`.** Commit and push each spec and its ADRs on its own new `feature/NNNN-short-slug` branch. Open one short, human-first issue per feature from `issue-template.md` unless `issues: none`.
@@ -33,6 +33,6 @@ Small, obvious and low-risk? Skip the plan. Make the change here, tests first, w
 
 ## Rules
 
-- What the human wrote is binding.
-- Ask when a wrong guess would record wrong data or be hard to undo. Otherwise decide, and write the assumption in the spec.
-- With the `brain` skill installed, search it before you ask or assume.
+- Challenge questionable assumptions, but the human's decisions are binding.
+- Use project docs and existing decisions first. With the `brain` skill installed, search it before you ask or assume.
+- Ask with a default when a wrong guess risks material harm, wrong data or a hard-to-reverse decision. Otherwise decide and write the assumption in the spec.

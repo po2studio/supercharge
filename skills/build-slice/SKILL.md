@@ -1,27 +1,30 @@
 ---
 name: build-slice
-description: Builds one slice of a planned feature, tests first. Use when swarm-feature assigns a builder work or sends findings to fix.
+description: Builds and fixes changes, tests first. Use for direct and delegated work, including verification repairs.
 ---
 
 # build-slice
 
-Build only your assignment. Keep the code simple and maintainable. The spec is binding but not complete: include the setup and security your work needs, asked or not.
+Build only what's in scope. Keep the code simple and maintainable. Follow the spec when there is one, and include the setup and security the change needs.
 
 ## Build
 
-1. Use TDD: write a test, see it fail, make it pass, then refactor with the tests green.
-2. Keep "How to review" in `AGENTS.md` true: where there is something to run, one command starts it with sample data, and a test login if it needs one. Edit no other doc: the orchestrator writes them from your report.
-3. Check your assignment against its definition of done and run the relevant project checks.
+1. For behaviour changes, write a test, see it fail for the right reason, make it pass, then simplify if needed with tests green.
+2. Keep "How to review" in `AGENTS.md` true: where there's something to run, one command starts it with sample data and a test login if needed.
+3. Check the change against its criteria and run the relevant project checks.
 
-## Merge and report
+## Integrate and report
 
-When the checks pass, merge into the feature branch without a PR or a slice review. Tell the orchestrator what you built, what you checked and couldn't, your assumptions, and what changed for users or in the architecture. Include that report in the merge commit.
+For planned features, work counts once it's on the feature branch. The orchestrator owns progress and other docs.
 
-If sent findings from feature verification, fix them in one pass, check, merge and report as above. If a finding is wrong, say why for the orchestrator to decide.
+- **Direct:** commit to the feature branch. No self-handoff, self-merge or self-report.
+- **Delegated:** use your own worktree. Merge into the feature branch when checks pass, without a PR or slice review. Tell the orchestrator what changed for users or architecture, assumptions, and checks run or missed. Include the report in the merge commit.
+
+For verification repairs, follow the same steps. Delegates give evidence on disputed findings; the orchestrator decides.
 
 ## Rules
 
-- Ask the orchestrator when a wrong guess would record wrong data or be hard to undo. Otherwise decide, and report the assumption.
+- If a wrong guess risks material harm, wrong data or a hard-to-undo change, ask. Direct implementers ask the human with a default; delegates ask the orchestrator. Otherwise record the assumption.
 - With the `brain` skill installed, search it before you ask or assume.
 - Tests never call a real external service.
 - Report what you checked, not what you suspect.

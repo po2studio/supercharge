@@ -10,14 +10,14 @@ The skills are Markdown instructions for your agent, plus one optional binary. T
 
 ## What they write
 
-- **In the project:** `AGENTS.md` and the docs at setup, then branches, commits, one issue and one PR per feature. Builders work in worktrees and merge into the feature branch. Nothing reaches `main` without your `go`.
+- **In the project:** `AGENTS.md` and the docs at setup, then branches, commits and one PR per feature. Each planned feature also gets an issue unless `issues: none`. The orchestrator can commit directly to the feature branch. Delegated builders merge into it from their own worktrees. Nothing reaches `main` without your `go`.
 - **On your machine:** the brain's binary and its indexes, under `~/.cache/supercharge/` only.
 - **In an outside brain source with `update: true`:** edits to Markdown and plain text, including commits and pushes to the default branch in git. On GitHub this also permits installing or updating `.github/workflows/brain.yml` to publish the source's shared index. Other sources stay read-only.
 - **Never a credential.** A test login for sample data goes in the chat only, never in the repo or the PR.
 
 ## Where they stop
 
-You check the docs at setup, approve the plan before the issue opens, and test the PR before it merges. The brain waits for `go` before its download, and checks the binary's sha256 before running it.
+You check the docs at setup, approve the plan before it's published, and test the PR before it merges. The brain waits for `go` before its download, and checks the binary's sha256 before running it.
 
 The build doesn't pause between slices. For [brain updates](brain.md#keeping-documents-true), `update: true` is the consent: no skill writes it for you or asks again before pushing. Updates require a cached binary. `swarm-feature` runs the step when it merges a planned feature. For an update at plan approval, after a tiny change or after another merge, ask for it. Nothing watches for merges.
 

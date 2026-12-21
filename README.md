@@ -21,8 +21,8 @@ you     go
 
 agent   Issue #41 opened. Building now.
 
-agent   Built tests first, each criterion checked in the browser,
-        reviewed once by a different model: one finding, fixed.
+agent   Built tests first. The reviewer caught a quoting bug.
+        Fix reviewed, CSV export retested in the browser.
         PR #45: the dev server is running with sample data,
         testing steps and a login below.
         Reply go to merge.
@@ -34,12 +34,12 @@ you     go
 
 Three skills that take a request from one line to tested code in one PR. Left alone, a strong agent builds what you asked and tells you afterwards what it decided. With these skills:
 
-- **It asks only what matters.** A decision that would record wrong data or be hard to undo comes to you with the plan, before any code. Everything else it decides and writes down, so you don't answer twenty-five questions about details.
-- **It checks its own work.** Builders write tests first. Two fresh agents review the integrated code and try every acceptance criterion in parallel.
+- **It asks only what matters.** If a wrong guess could cause real harm, record wrong data or be hard to undo, you get a question with a default. The agent writes down other assumptions.
+- **You approve the outcome, not the staffing.** The session can build directly or delegate, tests first either way. Two fresh agents review the whole change and try every acceptance criterion in parallel. They check fixes and affected flows too.
 - **You get something to test.** One PR, with numbered steps, sample data and a login.
 - **The project remembers.** Docs and ADRs are kept true, so the next session knows why things are the way they are.
 
-Each feature pays for a plan to approve, one review and a hand-over: small next to the build on anything bigger than a toy. It guides how the agent works, not how it does the work, so it assumes a strong model. You can read all of it in one sitting.
+The skills guide how the agent works, not how it does the work, so they assume a strong model. You can read them in one sitting.
 
 ## Install
 
@@ -54,7 +54,7 @@ That's the whole install: no plugin, settings or hooks, and nothing beyond `git`
 
 Run `/supercharge <request>`. On first use, check the `AGENTS.md` and docs it writes. Then:
 
-1. **Plan.** Check the plan and questions. `go` opens one issue per feature.
+1. **Plan.** Check the plan and questions. `go` publishes each spec and opens its issue unless `issues: none`.
 2. **Build.** One feature starts here automatically. For several, run each supplied command in a fresh session.
 3. **Test.** One PR to try. `go` merges it.
 
@@ -65,9 +65,10 @@ Every stop says what to check and what `go` does. A tiny change skips the plan. 
 ```mermaid
 flowchart LR
     A["Your request"] --> B["Plan<br>approve the outcome"]
-    B --> C["Swarm<br>split work,<br>build tests first"]
+    B --> C["Build here or delegate<br>tests first"]
     C --> D["Code review"] & T["Acceptance testing"]
-    D & T --> E["One PR<br>you test"]
+    D & T --> R["Fix and recheck<br>as needed"]
+    R --> E["One PR<br>you test"]
     E --> F["Your go"]
 ```
 
@@ -77,13 +78,13 @@ Pick a stack, then paste its roles into `~/.omp/agent/config.yml`. The default, 
 
 ```yaml
 modelRoles:
-  default: openai-codex/gpt-6.3-astra     # plans and drives
-  task: openai-codex/gpt-6.2-sol          # builds
+  default: openai-codex/gpt-6.3-astra     # plans, drives and builds directly
+  task: openai-codex/gpt-6.2-sol          # delegated builds and testing
   slow: anthropic/claude-opus-5-5         # reviews
   smol: openai-codex/gpt-6-luna           # session titles
 ```
 
-| Stack | `default` plans | `task` builds | `slow` reviews | `smol` small jobs |
+| Stack | `default` session | `task` builders and testers | `slow` reviews | `smol` small jobs |
 |---|---|---|---|---|
 | **Mixed** (default) | GPT-6.3 Astra | GPT-6.2 Sol | Claude Opus 5.5 | GPT-6 Luna |
 | **Anthropic** | Claude Opus 5.5 | Claude Sonnet 5.5 | Claude Opus 5.5 | Claude Haiku 5.5 |

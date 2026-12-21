@@ -24,4 +24,4 @@ How long CI may take. When the CI of a feature's PR takes longer, the agent open
 
 ## What isn't a setting
 
-The stops are fixed: you check the docs at setup, approve the plan and its ADRs, and test the final PR. Otherwise the agent stops only when it needs your answer. There is no risk level: it asks where a wrong guess would record wrong data or be hard to undo, and decides the rest. A block written by an earlier version may still have `risk` or `approve`: they are ignored, and you can delete them. It has no `issues` key either, which takes its default, `github`.
+The stops are fixed: you check the docs at setup, approve the plan and its ADRs, and test the final PR. Otherwise the agent stops only when it needs your answer. There is no risk level: it asks where a wrong guess could cause real harm, record wrong data or be hard to undo, and decides the rest. A block written by an earlier version may still have `risk` or `approve`: they are ignored, and you can delete them. It has no `issues` key either, which takes its default, `github`.
