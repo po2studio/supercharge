@@ -140,7 +140,7 @@ Claude Code has no model roles: the session runs on the model you pick, and it p
 
 ## The brain
 
-Optional. `/brain <question>` answers from your project's docs and any folders you list, citing files and dates. Everything is indexed and searched on your machine; no API key. It downloads one binary (176 MB) the first time, after you say `go`. With `update: true` on a source, agents also keep those documents true after each merge into `main`. See the [brain guide](docs/guide/brain.md).
+Optional. `/brain <question>` answers from your project's docs and any folders you list, citing files and dates. Search runs locally; no API key. It downloads one binary (176 MB) the first time, after you say `go`. With that binary cached, `swarm-feature` updates sources marked `update: true` when it merges a planned feature. See the [brain guide](docs/guide/brain.md).
 
 ## More docs
 
