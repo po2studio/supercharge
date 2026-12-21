@@ -17,14 +17,14 @@ Build only what's in scope. Keep the code simple and maintainable. Follow the sp
 
 For planned features, work counts once it's on the feature branch. The orchestrator owns progress and other docs.
 
-- **Direct:** commit to the feature branch. No self-handoff or self-merge.
+- **Direct:** commit to the feature branch. No self-handoff, self-merge or self-report.
 - **Delegated:** use your own worktree. Merge into the feature branch when checks pass, without a PR or slice review. Tell the orchestrator what changed for users or architecture, assumptions, and checks run or missed. Include the report in the merge commit.
 
-For verification repairs, follow the same steps. Give the orchestrator evidence to decide disputed findings.
+For verification repairs, follow the same steps. Delegates give evidence on disputed findings; the orchestrator decides.
 
 ## Rules
 
-- Ask the orchestrator when a wrong guess would record wrong data or be hard to undo. Otherwise decide, and report the assumption.
+- If a wrong guess risks material harm, wrong data or a hard-to-undo change, ask. Direct implementers ask the human with a default; delegates ask the orchestrator. Otherwise record the assumption.
 - With the `brain` skill installed, search it before you ask or assume.
 - Tests never call a real external service.
 - Report what you checked, not what you suspect.

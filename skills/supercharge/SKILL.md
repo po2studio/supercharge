@@ -5,7 +5,7 @@ description: Plans a feature from a request. Use when the human runs /supercharg
 
 # supercharge
 
-Turn the request into a plan the human approves. Write no code, except for a tiny change.
+Turn the request into a plan the human approves. Write no code while planning.
 
 ## Settings
 
