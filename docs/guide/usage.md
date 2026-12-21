@@ -19,7 +19,9 @@ Otherwise it plans:
 - **A spec per feature** in `docs/features/`: why, what changes, acceptance criteria you can observe, and what's out of scope.
 - **ADRs** for the decisions that are hard to reverse. Each waits for you to sign off, and an accepted one is never edited, only superseded by a new one.
 
-It stops with the plan, the ADRs and its questions, each with a default. It asks where a wrong guess would record wrong data or be hard to undo; the rest it decides, and writes down as assumptions in the spec. It tells you whether `go` will start a build. Reply `go`, or say what to change.
+The planner checks what the project already knows and challenges questionable assumptions. Your decisions stand. It keeps the spec proportional to the request and asks only where a wrong guess could cause real harm, record wrong data or be hard to undo. It records other assumptions in the spec.
+
+It stops with the plan, the ADRs and its questions, each with a default. It tells you whether `go` will start a build. Reply `go`, or say what to change.
 
 On `go` it pushes each spec and its ADRs to that feature's branch and opens one issue per feature unless `issues: none`. You approve the outcome. The division of work comes later.
 
@@ -30,12 +32,12 @@ On `go` it pushes each spec and its ADRs to that feature's branch and opens one 
 
 To start or resume manually, start the issue from your ADE or run `/swarm-feature <issue URL>`. With `issues: none`, run `/swarm-feature <spec path> <branch>` instead. Use these commands even for older plans. If you installed the skills individually, install `swarm-feature` alongside the updated planner and builder.
 
-The session orchestrates the build: it writes no code and reads no diffs.
+The session orchestrates the build. It can read code and diffs and build all, some or none of the feature itself.
 
-- **Divide the work.** The orchestrator chooses the fastest way to deliver maintainable code. It can use one builder, run several in parallel or change the split as it learns. A slice might be just the CSV writer or the whole export flow.
-- **Build and merge.** Each fresh builder gets its own worktree, context and a clear definition of done. It writes a failing test, makes it pass, then refactors. Builders handle setup and security, run the relevant checks, merge into the feature branch and report. A tick means merged, not yet verified as a feature.
-- **Verify the whole feature.** Two fresh agents work in parallel on the same revision. A reviewer checks the complete change for correctness, security and maintainability, using a different model from the builders where available. A tester tries every criterion as a user would, in a browser for a web UI, and reports evidence or what couldn't be checked.
-- **Fix once.** The responsible builders address findings in parallel where possible. The orchestrator settles disputes and has failed checks rerun on the combined result. There's no second review.
+- **Divide the work.** The orchestrator prefers builders for substantial work and builds directly when a handoff would cost more than it saves. Independent work can run in parallel.
+- **Build and integrate.** For a behaviour change or bug fix, whoever builds writes a test, sees it fail for the right reason, makes it pass and simplifies as needed with tests green. Everyone handles setup, security and relevant checks. The orchestrator commits direct work to the feature branch. Each fresh builder gets its own worktree, context and definition of done, then merges into that branch and reports. A tick means the work is on the branch, not that the feature passed verification.
+- **Verify the whole feature.** Even if the session built everything, two fresh agents work in parallel on the same integrated revision against the approved spec. Neither edits code. A reviewer checks the whole diff for correctness, security and maintainability, using a different model from the implementer where available. A tester tries the intended flow as a user would, in a browser for web UI, and reports evidence or a gap and reason for each criterion.
+- **Check repairs.** No findings? No extra round. Otherwise the orchestrator settles disputes on evidence. After a fix, the reviewer checks the change and its impact, and the tester repeats failed and affected checks. If fixing CSV quoting breaks a previously passing export of accented names, that regression gets fixed and checked too. The same agents return where possible. A rewrite can warrant full verification again; unchanged work doesn't routinely get another review.
 
 A builder's question comes to you through the session, and the other slices keep going. Otherwise the build doesn't stop until the PR; to stop more often, say so in the request, for example "stop after each slice". To change the plan mid-build, tell the session: it updates the spec and tells the builders it affects.
 
@@ -47,7 +49,7 @@ After verification, the session updates the docs the feature made untrue and ope
 - **A place to try it,** where there is something to run: the PR's preview where your CI deploys one, otherwise a dev server it starts, with sample data.
 - **A login,** if it needs one, in the chat only, never in the repo or the PR.
 
-The PR says what shipped, the assumptions made, and any review finding that wasn't fixed, with the reason. If its CI took longer than [`ci_budget`](config.md#ci_budget), the session opens an issue to speed it up. Reply `go`: it merges the PR and removes the branches and worktrees it created. You never merge anything yourself.
+The PR says what shipped, what was assumed and what was verified. It explains any blockers, unresolved findings and unverified behaviour. If its CI took longer than [`ci_budget`](config.md#ci_budget), the session opens an issue to speed it up unless one exists. Reply `go`: it merges the PR and removes the branches and worktrees it created. You never merge anything yourself.
 
 ## The issue
 

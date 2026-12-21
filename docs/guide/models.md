@@ -4,16 +4,16 @@ The [README](../../README.md#model-stacks) has six ready-made stacks. This page 
 
 ## The jobs
 
-- **Planning and orchestrating** (`supercharge`, `swarm-feature`): judgement about the business, such as which questions to ask, safe defaults, and checking facts. It uses fewer tokens than building, so a strong model pays off here.
-- **Building** (`build-slice`): good technical judgement. It uses most of the tokens, so this is where a cheaper model pays off.
-- **Reviewing** (a fresh subagent): one independent review of the integrated feature. A different model from the builders where your harness has one, ideally from a different company.
-- **Acceptance testing** (another fresh subagent): in parallel with review, try the feature as a user and report evidence for each criterion.
+- **Planning and orchestrating** (`supercharge`, `swarm-feature`): judgement about the business, which questions to ask and when to delegate.
+- **Building** (`build-slice`): technical judgement, whether the session builds directly or hands work to builders.
+- **Reviewing** (a fresh subagent): review the integrated feature, then any repairs and their impact. Use a different model from the implementer where available, ideally from a different company.
+- **Acceptance testing** (another fresh subagent): in parallel with review, try the feature as a user, report evidence or gaps for each criterion and repeat failed and affected checks after repairs.
 
 ## Roles in omp
 
 The skills name roles, and in omp the orchestrator picks the agent (`task` for a builder or tester, `reviewer` for a reviewer), never the model: omp's model roles set each agent's model. The session (planning and orchestrating) runs on `default`, builders and testers on `task`, the reviewer on `slow`, and small jobs (session titles) on `smol`. Set them in `~/.omp/agent/config.yml` and check with `omp config get modelRoles`.
 
-Without `task`, builders run on `default`; without `smol`, so do the small jobs, at the planning model's price. Keep `task` and `slow` different. On a subscription, choose by quota rather than price: a cheaper builder still saves most of it, because building uses most of the tokens. That is why Mixed puts everything but the reviewer on a ChatGPT subscription: reviewing uses few tokens, so a smaller Claude plan covers it.
+Direct work stays on `default`. Without `task`, builders run on `default`; without `smol`, so do the small jobs. Where possible, choose a `slow` model different from both `task` and `default`. Mixed puts everything but the reviewer on a ChatGPT subscription. On subscriptions, compare quota use rather than API prices.
 
 Model IDs take the provider prefix omp needs: `anthropic/`, `openai-codex/` (a ChatGPT subscription; use `openai/` with an API key), `google/`, and `openrouter/` for models reached through OpenRouter. The stacks use the IDs in omp's model list on 2026-12-16.
 
@@ -27,7 +27,7 @@ Orca has no model setting for this: the model is chosen at each launch, and a la
 
 ## In Claude Code
 
-There are no model roles: the session runs on the model you pick (`/model`), and it picks each subagent's model when it starts one. The skills ask only for a reviewer on a different model from the builder where there is one. To fix the models, say so in your project's `AGENTS.md`, for example "Builders run on `sonnet`, reviewers on `opus`": that is the Anthropic stack, on those aliases rather than the exact versions the README names. A reviewer from a different company is omp-only.
+There are no model roles: the session runs on the model you pick (`/model`), and it picks each subagent's model when it starts one. The skills ask for a reviewer on a different model from whoever implemented the change where possible. To fix the models, say so in your project's `AGENTS.md`, for example "Builders run on `sonnet`, reviewers on `opus`": that is the Anthropic stack, on those aliases rather than the exact versions the README names. A reviewer from a different company is omp-only.
 
 ## Prices
 
@@ -52,12 +52,12 @@ Per million tokens, input / output, from omp's model list on 2026-12-16. Prices 
 | Qwen4-Max | $1.43 / $4.28 |
 | DeepSeek V4.1 Flash | $0.05 / $0.48 |
 
-Claude Fable 5.2 (`anthropic/claude-fable-5-2`, $8 / $40) is stronger than Opus, but the Anthropic stack plans on Opus: that session also orchestrates the build, which is mostly waiting and relaying, and Fable costs twice as much. Left out on purpose: Mythos 5.2 (vetted organisations only), and Muse Wonder Full (needs a subscription; Muse Wonder is API-only).
+Claude Fable 5.2 (`anthropic/claude-fable-5-2`, $8 / $40) is stronger than Opus, but costs twice as much per token. The Anthropic stack uses Opus for the session. Left out on purpose: Mythos 5.2 (vetted organisations only), and Muse Wonder Full (needs a subscription; Muse Wonder is API-only).
 
 ## How to choose
 
 - **Plan with a strong model.** Cheap models plan badly: they fill business gaps with silent defaults and state unchecked facts.
-- **Build with a cheaper one.** Building is most of the cost, and a mid-tier model builds well from a strong plan with an independent review behind it.
+- **Compare the cost of a finished feature.** A small edit in the session can save a handoff and the tokens a builder would spend reading the same context. For substantial work, a builder with lower token prices can save more, and independent builders can work in parallel. Count repairs and rechecks too: a lower price per token doesn't guarantee a cheaper feature.
 - **Reasoning effort:** start with the default. Raise it for a particularly difficult task, not for the whole stack.
 - **The smallest tiers** (Haiku, GPT Luna, Muse Ember, the Flash models) are probably too small for building; they suit `smol`.
-- **Cheaper still:** the Alternatives stack's builder, GLM-5.4, costs 20 times GLM-5.3 on input. To save more, set `task` to `openrouter/z-ai/glm-5.3`.
+- **Lower input price:** the Alternatives stack's builder, GLM-5.4, costs 20 times GLM-5.3 on input. For the lower rate, set `task` to `openrouter/z-ai/glm-5.3`.
