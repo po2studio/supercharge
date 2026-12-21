@@ -12,14 +12,14 @@ The skills are Markdown instructions for your agent, plus one optional binary. T
 
 - **In the project:** `AGENTS.md` and the docs at setup, then branches, commits, one issue and one PR per feature. Builders work in worktrees and merge into the feature branch. Nothing reaches `main` without your `go`.
 - **On your machine:** the brain's binary and its indexes, under `~/.cache/supercharge/` only.
-- **In a brain source with `update: true`:** edits to its Markdown and text documents, committed and pushed to its default branch, and on GitHub one workflow, `.github/workflows/brain.yml`. See [keeping documents true](brain.md#keeping-documents-true).
+- **In an outside brain source with `update: true`:** edits to Markdown and plain text, including commits and pushes to the default branch in git. On GitHub this also permits installing or updating `.github/workflows/brain.yml` to publish the source's shared index. Other sources stay read-only.
 - **Never a credential.** A test login for sample data goes in the chat only, never in the repo or the PR.
 
 ## Where they stop
 
 You check the docs at setup, approve the plan before the issue opens, and test the PR before it merges. The brain waits for `go` before its download, and checks the binary's sha256 before running it.
 
-Two things run without a stop, both by your choice. The build doesn't pause between slices. And a source you marked `update: true` is edited and pushed after your `go` and after each merge into `main`: that line is the consent, and no skill ever writes it for you.
+The build doesn't pause between slices. For [brain updates](brain.md#keeping-documents-true), `update: true` is the consent: no skill writes it for you or asks again before pushing. Updates require a cached binary. `swarm-feature` runs the step when it merges a planned feature. For an update at plan approval, after a tiny change or after another merge, ask for it. Nothing watches for merges.
 
 ## The workflow in a brain repo
 
@@ -31,4 +31,4 @@ The skills CLI and skills.sh show automated audits. They flag kinds of behaviour
 
 - **Reading third-party content:** a skill that reads a GitHub issue or PR is flagged, since outsiders can write there. With [`issues: none`](config.md#issues) the plan stays in the spec and no issue is read.
 - **Handling a credential:** the test login in the chat.
-- **Changing things unattended:** the brain's update step and its workflow. Leave `update: true` off, or leave the `brain` skill out at install, and neither exists.
+- **Changing things unattended:** leave `update: true` off and the agent won't edit that source or install a workflow. A workflow already in the repo runs independently.
