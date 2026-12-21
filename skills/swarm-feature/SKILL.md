@@ -14,8 +14,8 @@ Read the issue's spec. With `issues: none`, use the supplied spec path and branc
 ## Build
 
 - Run independent work in parallel. Give fresh builders the spec, context, assignment and definition of done. Each works in its own worktree off the feature branch.
-- Use the ADE's worktree or session skill if available, otherwise the harness's. Pass separate sessions the harness's model for their role; others get the default.
-- Use `build-slice` for all implementation and repairs. Commit direct work on the feature branch; builders merge there and report. Count only integrated work.
+- Use the ADE's worktree or session skill if available, otherwise the harness's. Pass the harness's role model to separate sessions; a separate session takes the default only if launched without a model.
+- Use `build-slice` for all implementation and repairs. For direct work, ask the human when a wrong guess risks material harm, wrong data or hard-to-undo decisions. Commit direct work on the feature branch; builders merge there and report. Count only integrated work.
 - Relay questions and answers without stopping other work. If the human changes the plan, update the spec and tell affected builders.
 
 ## Verify together
