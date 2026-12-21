@@ -54,7 +54,7 @@ That's the whole install: no plugin, settings or hooks, and nothing beyond `git`
 
 Run `/supercharge <request>`. On first use, check the `AGENTS.md` and docs it writes. Then:
 
-1. **Plan.** Check the plan and questions. `go` opens one issue per feature.
+1. **Plan.** Check the plan and questions. `go` publishes each spec and opens its issue unless `issues: none`.
 2. **Build.** One feature starts here automatically. For several, run each supplied command in a fresh session.
 3. **Test.** One PR to try. `go` merges it.
 

@@ -10,14 +10,14 @@ The skills are Markdown instructions for your agent, plus one optional binary. T
 
 ## What they write
 
-- **In the project:** `AGENTS.md` and the docs at setup, then branches, commits, one issue and one PR per feature. The orchestrator can commit directly to the feature branch. Delegated builders merge into it from their own worktrees. Nothing reaches `main` without your `go`.
+- **In the project:** `AGENTS.md` and the docs at setup, then branches, commits and one PR per feature. Each planned feature also gets an issue unless `issues: none`. The orchestrator can commit directly to the feature branch. Delegated builders merge into it from their own worktrees. Nothing reaches `main` without your `go`.
 - **On your machine:** the brain's binary and its indexes, under `~/.cache/supercharge/` only.
 - **In a brain source with `update: true`:** edits to its Markdown and text documents, committed and pushed to its default branch, and on GitHub one workflow, `.github/workflows/brain.yml`. See [keeping documents true](brain.md#keeping-documents-true).
 - **Never a credential.** A test login for sample data goes in the chat only, never in the repo or the PR.
 
 ## Where they stop
 
-You check the docs at setup, approve the plan before the issue opens, and test the PR before it merges. The brain waits for `go` before its download, and checks the binary's sha256 before running it.
+You check the docs at setup, approve the plan before it's published, and test the PR before it merges. The brain waits for `go` before its download, and checks the binary's sha256 before running it.
 
 Two things run without a stop, both by your choice. The build doesn't pause between slices. And a source you marked `update: true` is edited and pushed after your `go` and after each merge into `main`: that line is the consent, and no skill ever writes it for you.
 

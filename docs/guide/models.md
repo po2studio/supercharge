@@ -13,7 +13,7 @@ The [README](../../README.md#model-stacks) has six ready-made stacks. This page 
 
 The skills name roles, and in omp the orchestrator picks the agent (`task` for a builder or tester, `reviewer` for a reviewer), never the model: omp's model roles set each agent's model. The session (planning and orchestrating) runs on `default`, builders and testers on `task`, the reviewer on `slow`, and small jobs (session titles) on `smol`. Set them in `~/.omp/agent/config.yml` and check with `omp config get modelRoles`.
 
-Direct work stays on `default`. Without `task`, builders run on `default`; without `smol`, so do the small jobs. Where possible, choose a `slow` model different from both `task` and `default`. Mixed puts everything but the reviewer on a ChatGPT subscription. On subscriptions, compare quota use rather than API prices.
+Direct work stays on `default`. Without `task`, builders run on `default`; without `smol`, so do the small jobs. Where possible, choose a `slow` model different from both `task` and `default`. In the Anthropic, OpenAI, Google and Meta stacks, `slow` matches `default`: a fresh agent reviews direct work, but on the same model. Mixed puts everything but the reviewer on a ChatGPT subscription. On subscriptions, compare quota use rather than API prices.
 
 Model IDs take the provider prefix omp needs: `anthropic/`, `openai-codex/` (a ChatGPT subscription; use `openai/` with an API key), `google/`, and `openrouter/` for models reached through OpenRouter. The stacks use the IDs in omp's model list on 2026-12-16.
 
