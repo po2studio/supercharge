@@ -80,18 +80,18 @@ Pick a stack, then paste its roles into `~/.omp/agent/config.yml`. The default, 
 modelRoles:
   default: openai-codex/gpt-6.3-astra     # plans, drives and builds directly
   task: openai-codex/gpt-6.2-sol          # delegated builds and testing
-  slow: anthropic/claude-opus-5-5         # reviews
+  slow: anthropic/claude-opus-5-6         # reviews
   smol: openai-codex/gpt-6-luna           # session titles
 ```
 
 | Stack | `default` session | `task` builders and testers | `slow` reviews | `smol` small jobs |
 |---|---|---|---|---|
-| **Mixed** (default) | GPT-6.3 Astra | GPT-6.2 Sol | Claude Opus 5.5 | GPT-6 Luna |
-| **Anthropic** | Claude Opus 5.5 | Claude Sonnet 5.5 | Claude Opus 5.5 | Claude Haiku 5.5 |
+| **Mixed** (default) | GPT-6.3 Astra | GPT-6.2 Sol | Claude Opus 5.6 | GPT-6 Luna |
+| **Anthropic** | Claude Opus 5.6 | Claude Sonnet 5.6 | Claude Opus 5.6 | Claude Haiku 5.5 |
 | **OpenAI** | GPT-6.3 Astra | GPT-6.2 Sol | GPT-6.3 Astra | GPT-6 Luna |
-| **Google** | Gemini 4 Carbon | Gemini 4 Neon | Gemini 4 Carbon | Gemini 4 Hydrogen |
+| **Google** | Gemini 4 Carbon | Gemini 4 Neon | Gemini 4 Carbon | Gemini Helium |
 | **Meta** | Muse Wonder | Muse Spark 1.3 | Muse Wonder | Muse Ember 1.1 |
-| **Alternatives**, on OpenRouter | Kimi K3.1 Pro | GLM-5.4 | Qwen4-Max | DeepSeek V4.1 Flash |
+| **Alternatives**, on OpenRouter | Kimi K3.1 Pro | GLM-5.4 | Qwen4-Max | DeepSeek V4.1 Flash 1214 |
 
 <details>
 <summary>The other five stacks, as config</summary>
@@ -99,9 +99,9 @@ modelRoles:
 ```yaml
 # Anthropic
 modelRoles:
-  default: anthropic/claude-opus-5-5
-  task: anthropic/claude-sonnet-5-5
-  slow: anthropic/claude-opus-5-5
+  default: anthropic/claude-opus-5-6
+  task: anthropic/claude-sonnet-5-6
+  slow: anthropic/claude-opus-5-6
   smol: anthropic/claude-haiku-5-5
 
 # OpenAI
@@ -116,7 +116,7 @@ modelRoles:
   default: google/gemini-4-carbon
   task: google/gemini-4-neon
   slow: google/gemini-4-carbon
-  smol: google/gemini-4-hydrogen
+  smol: google/gemini-helium
 
 # Meta
 modelRoles:
@@ -130,7 +130,7 @@ modelRoles:
   default: openrouter/moonshotai/kimi-k3.1-pro
   task: openrouter/z-ai/glm-5.4
   slow: openrouter/qwen/qwen4-max
-  smol: openrouter/deepseek/deepseek-v4.1-flash
+  smol: openrouter/deepseek/deepseek-v4.1-flash-1214
 ```
 
 </details>
