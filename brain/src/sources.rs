@@ -74,8 +74,10 @@ enum Entry {
 
 // Read scalars as strings as before, including `path: ~` and numeric folder names.
 // An untagged enum would buffer them as nulls and numbers before parsing the path.
-fn listed<'de, D: serde::Deserializer<'de>>(d: D) -> Result<Option<String>, D::Error> {
-    String::deserialize(d).map(Some)
+fn listed<'de, T: Deserialize<'de>, D: serde::Deserializer<'de>>(
+    d: D,
+) -> Result<Option<T>, D::Error> {
+    T::deserialize(d).map(Some)
 }
 
 #[derive(Deserialize)]
@@ -84,6 +86,9 @@ struct Fields {
     path: Option<String>,
     #[serde(default, deserialize_with = "listed")]
     github: Option<String>,
+    // Preserve ignored legacy folder options, but require unambiguous GitHub consent.
+    #[serde(default, deserialize_with = "listed")]
+    update: Option<serde_yaml_ng::Value>,
     #[serde(flatten)]
     other: std::collections::BTreeMap<String, serde::de::IgnoredAny>,
 }
@@ -94,10 +99,12 @@ impl TryFrom<Fields> for Entry {
     fn try_from(fields: Fields) -> Result<Self, Self::Error> {
         match (fields.path, fields.github) {
             (Some(path), None) => Ok(Self::Folder { path }),
-            (None, Some(github)) if fields.other.keys().all(|key| key == "update") => {
+            (None, Some(github))
+                if fields.other.is_empty() && fields.update.is_none_or(|v| v.is_bool()) =>
+            {
                 Ok(Self::Github { github })
             }
-            _ => Err("expected one path or github source, with optional update"),
+            _ => Err("expected one path or github source, with optional boolean update"),
         }
     }
 }
@@ -440,6 +447,10 @@ mod tests {
             "github: org/repo.git",
             "github: org/repo\n    path: .",
             "github: org/repo\n    branch: other",
+            "github: org/repo\n    update: {enabled: true}",
+            "github: org/repo\n    update: 'true'",
+            "github: org/repo\n    update: null",
+            "github: org/repo\n    update: false\n    update: true",
             "github: org/repo\n    github: org/other",
         ] {
             let dir = project(Some(&format!("brain:\n  - github: org/valid\n  - {entry}")));
