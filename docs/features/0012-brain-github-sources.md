@@ -1,6 +1,6 @@
 # 0012: Search a GitHub repo without maintaining a checkout
 
-Issue: pending publication
+Issue: [#131](https://github.com/po2studio/supercharge/issues/131)
 
 ## Why
 Two projects use the same knowledge repo. Today each teammate must clone it, agree on a local path and remember to pull. A shared index speeds up indexing but doesn't bring the files up to date.
