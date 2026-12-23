@@ -141,7 +141,7 @@ Claude Code has no model roles: the session runs on the model you pick, and it p
 
 ## The brain
 
-Optional. `/brain <question>` answers from your project's docs and any folders you list, citing files and dates. Search runs locally; no API key. It downloads one binary (176 MB) the first time, after you say `go`. With that binary cached, `swarm-feature` updates sources marked `update: true` when it merges a planned feature. See the [brain guide](docs/guide/brain.md).
+Optional. `/brain <question>` answers from project docs and listed folders, citing files and dates. Brain 0.8.0 also supports listed GitHub repos without a manual checkout; the installed skill still pins 0.7.1. Search runs locally; no API key. It downloads one binary (176 MB) after you say `go`. With it cached, `swarm-feature` updates sources marked `update: true` after merging a planned feature. See the [brain guide](docs/guide/brain.md).
 
 ## More docs
 

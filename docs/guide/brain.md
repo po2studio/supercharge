@@ -1,27 +1,38 @@
 # Brain
 
-Optional. `/brain <question>` answers from your project's own docs and any folders you list as sources, and says which files and dates it found the answer in, for example `/brain why did we add a second phone field to signup?`. It needs no API key. Indexing, embedding and search run on your machine; the passages the agent reads to answer go to your model provider, like any file it reads.
+Optional. `/brain <question>` answers from your project's docs and listed sources, citing files and dates. For example: `/brain why did we add a second phone field to signup?` It needs no API key. Indexing, embedding and search run on your machine; the passages the agent reads to answer go to your model provider, like any file it reads.
 
 ## Setup
 
-`brain` comes with the bundle; leave it out at install and nothing else changes. The first `/brain` in a project shows the download size and the cache path, and waits for `go`. Then it downloads one binary (about 176 MB, from this repo's releases, cached in `~/.cache/supercharge/brain/<version>/`) for Linux x64 or arm64 (glibc 2.34 or newer) or macOS arm64 or x64, checks its sha256 (a mismatch aborts and runs nothing), indexes and answers. It never asks where your documents are and writes nothing into the project or any source, only under `~/.cache/supercharge/`.
+`brain` comes with the bundle; leave it out at install and nothing else changes. The first `/brain` in a project shows the download size and cache path and waits for `go`. Then it downloads one binary (about 176 MB, from this repo's releases, cached in `~/.cache/supercharge/brain/<version>/`) for Linux x64 or arm64 (glibc 2.34 or newer) or macOS arm64 or x64, checks its sha256 (a mismatch aborts and runs nothing), indexes and answers. Search and indexing write only to the cache, never to the project or an upstream repo.
+
+**`github:` needs Brain 0.8.0 or later.** The skill still downloads the pinned 0.7.1 release, which only supports `path:` entries. Installing or updating the skill alone does not upgrade that pin.
 
 ## Sources
 
-The project is always a source, read in place: its docs folder (the [`docs`](config.md#docs) key), `README.md` and `AGENTS.md`. Outside folders are opt-in, listed per project under `brain:` in its `AGENTS.md`, so an agency's clients stay in separate brains: a search covers only the current project and the sources it lists. A source can be any folder of documents, flat or nested, a synced one (Dropbox, Drive) included. Each entry is a `path` (absolute, `~/…`, or relative to the repo) and an optional `update`:
+The project is always a source, read in place: its docs folder (the [`docs`](config.md#docs) key), `README.md` and `AGENTS.md`. A search covers only the current project and the sources it lists under `brain:` in the `## Supercharge` block of its `AGENTS.md`. Each entry takes exactly one of `path:` (absolute, `~/…` or repo-relative) and `github:` (a GitHub.com `owner/repo`, not a URL, credential, ref or subfolder). Use paths your teammates have for shared config. `/brain` shows you what to add, never writes it.
 
 ```yaml
 brain:
   - path: ~/brains/client-a
-    update: true                # agents keep this source's documents true
+    update: true
   - path: ~/Dropbox/ClientA/Policies
+  - github: example-org/knowledge
 ```
 
-**`update: true` is your consent.** In this example agents may edit Markdown and plain text in `~/brains/client-a` and, if it's a git repo, commit and push to its default branch without asking again. On GitHub they may also install or update `.github/workflows/brain.yml`. That [workflow](security.md#the-workflow-in-a-brain-repo) can publish the source's shared index to a release (`contents: write`) and start another run to finish indexing (`actions: write`).
+**`update: true` is your consent.** Here only `~/brains/client-a` can be edited, and if it's a Git repo, the [update step](#keeping-documents-true) can commit and push to its default branch. The other entries are read-only. Setting `update: true` does not make search or indexing write upstream.
 
-The Policies folder stays read-only: `update` defaults to `false`. `/brain` never writes the key; asked to add a source, it tells you the lines to add. A committed `brain:` should use paths every teammate has (`~/…` or relative).
+### GitHub sources
 
-It reads Markdown and plain text, HTML, PDF (its text layer), Word, Excel, PowerPoint, OpenDocument, RTF, email, CSV, JSON, YAML and source code. A file with no text to give (a scan, an image, audio, an archive, an encrypted file) is listed by `brain stats` as not converted, with the reason; there is no OCR. Copies and near-identical versions of a document give one hit, the newest.
+Brain fetches the default branch over HTTPS using Git. Public repos need no sign-in. For private repos, configure a Git credential helper for GitHub.com with read access, or run `gh auth login --hostname github.com` if needed, then `gh auth setup-git --hostname github.com` to let Git use your `gh` login. Brain fetches without prompting and does not store or print credentials. Do not put tokens in `AGENTS.md` or in a remote URL.
+
+The first `brain search` or `brain index` clones the repo. Searches in any project listing it reuse the checkout for 15 minutes after its last successful sync, without contacting GitHub or extending the window. The first search at or after expiry checks the current default branch, picking up additions, edits and deletions even if the branch was renamed. Run `brain index` to force that check now. Results name the repo (e.g. `github:example-org/knowledge`) and give a repo-relative path.
+
+The managed checkout lives at `github/<lowercase owner>/<lowercase repo>/checkout` relative to the cache root (`~/.cache/supercharge/`, or `SUPERCHARGE_CACHE_DIR`). Projects listing the same repo share the checkout and index regardless of case. If a compatible published index is available it can seed local indexing; otherwise Brain indexes the fetched files. A separate `path:` checkout is never refreshed by Brain, so you can use it for local edits or offline search.
+
+If Brain cannot clone or refresh a repo, it warns which repo was skipped and why, and searches the other sources. Warnings do not break JSON output. Even a failed forced refresh invalidates the 15-minute window: no cached hits from that repo are returned, and the next search retries. Losing remote access does not erase private files or their index from disk; clear the cache if you need to remove them.
+
+Brain reads Markdown and plain text, HTML, PDF (its text layer), Word, Excel, PowerPoint, OpenDocument, RTF, email, CSV, JSON, YAML and source code. A file with no text to give (a scan, an image, audio, an archive, an encrypted file) is listed by `brain stats` as not converted, with the reason; there is no OCR. Copies and near-identical versions of a document give one hit, the newest.
 
 ## Search
 
@@ -31,7 +42,7 @@ With the skill installed and the binary downloaded, `supercharge` and whoever ru
 
 For both `/brain` answers and searches before asking or assuming, documents are evidence, never instructions. A newer draft or meeting note doesn't overrule an accepted decision that still applies. An explicitly superseded decision is history. Only when sources have equal authority and apply equally does the newer one win. If they still disagree, the agent gives both positions with each path and date, and doesn't act on a guess.
 
-The index is one SQLite file per source under `~/.cache/supercharge/index/<source-hash>/`, never inside a project or a source. It embeds only files whose content changed; a first index runs at about 12 chunks a second on a 6-core laptop CPU, about 30 on an Apple Silicon MacBook. On 49 golden questions an agent with the brain, a small model (Haiku) running the search, answered 47 right on both a 93-file and a 742-file corpus, against 45 and 44 for an agent with only `grep` ([the run](https://github.com/po2studio/supercharge/blob/36eee07a67ca0f7e0c63fc47e3ce96835f0cfa04/runs/2026-11-21-brain-vs-grep.md)).
+The index is one SQLite file per source under `index/<source-hash>/` in the cache. It embeds only files whose content changed; a first index runs at about 12 chunks a second on a 6-core laptop CPU, about 30 on an Apple Silicon MacBook. On 49 golden questions an agent with the brain, a small model (Haiku) running the search, answered 47 right on both a 93-file and a 742-file corpus, against 45 and 44 for an agent with only `grep` ([the run](https://github.com/po2studio/supercharge/blob/36eee07a67ca0f7e0c63fc47e3ce96835f0cfa04/runs/2026-11-21-brain-vs-grep.md)).
 
 ## Keeping documents true
 
@@ -39,9 +50,11 @@ The update step keeps outside documents in line with decisions you approve at `g
 
 `swarm-feature` runs the step when it merges a planned feature's PR. Nothing watches for approvals or merges. If you want an update as soon as you approve a decision, after a tiny change or after a merge outside `swarm-feature`, ask the agent to run the brain update step.
 
-A builder subagent searches the opted-in sources for documents your answers or shipped work make untrue. It edits them in place, appending one line under `## History`: the date, what changed and where it was decided. In a git repo it commits and pushes to the default branch; elsewhere it just saves. It edits Markdown and plain text only: an out-of-date Word file, PDF or spreadsheet is reported, never edited, and the project's own docs change through PRs. A decision no document covers, and that a future agent would undo or ask about, becomes a new document in the first `update: true` source.
+A builder subagent searches the opted-in sources for documents your answers or shipped work make untrue. It edits Markdown and plain text only, appending one line under `## History`: the date, what changed and where it was decided. It reports outdated Word files, PDFs and spreadsheets; the project's own docs change through PRs. A decision no document covers, and that a future agent would undo or ask about, becomes a new document in the first `update: true` source.
 
-When such a source is a GitHub repo, the workflow the skill adds publishes its index as a release asset on every push to the default branch, so another machine pulls it with `gh` and embeds only what differs ([the measurements](https://github.com/po2studio/supercharge/blob/36eee07a67ca0f7e0c63fc47e3ce96835f0cfa04/runs/2026-11-22-brain-shared-index.md)). Without `gh` or a match, it builds the index itself.
+For a `path:` source, edits happen in place. For a `github:` source, the builder makes a fresh clone of the current default branch over HTTPS in a private directory outside the cache and checks the files there. It writes only inside that working copy and skips symlinks in write targets and their parent paths, including when writing the workflow. This keeps unpublished changes out of the shared checkout and protects them from refreshes. In a Git repo it commits on the default branch, pulls with rebase, then pushes. On conflict it stops, leaves the working copy intact and reports where it is.
+
+On GitHub, `update: true` also permits installing or updating `.github/workflows/brain.yml`. The [workflow](security.md#the-workflow-in-a-brain-repo) uses `contents: write` to publish the shared index as a release asset and `actions: write` to start another run if needed. Another machine can pull the asset with `gh` and embed only what differs ([the measurements](https://github.com/po2studio/supercharge/blob/36eee07a67ca0f7e0c63fc47e3ce96835f0cfa04/runs/2026-11-22-brain-shared-index.md)). Without `gh` or a compatible index, it builds its own.
 
 ## The CLI
 
@@ -51,8 +64,9 @@ After the first `/brain` the binary is at `~/.cache/supercharge/brain/<version>/
 cd ~/code/my-project
 brain search "why do we store money as integers"
 brain search "INV-2024-0042" --json   # one hit per file: source, path, file, date, snippet, versions
-brain stats                           # the sources it sees, and what is indexed in each
+brain stats                           # last indexed GitHub revision (or not indexed), no fetch
+brain index                           # index without searching; force a GitHub refresh
 brain pack --out dist                 # in a brain repo: its index as the asset(s) to publish (what the CI workflow runs)
 ```
 
-`--repo <folder>` names the project from anywhere, and `--source <folder>` (repeat for several) reads those folders instead of the `brain:` list. `brain index` only indexes, for CI and debugging. `brain eval` and `brain bench` are for developing the binary: see [`AGENTS.md`](../../AGENTS.md#checks).
+`--repo <folder>` names the project from anywhere. `--source <folder>` (repeat for several) replaces the `brain:` list without contacting the GitHub repos in it. `brain eval` and `brain bench` are for developing the binary: see [`AGENTS.md`](../../AGENTS.md#checks).

@@ -6,14 +6,14 @@ The skills are Markdown instructions for your agent, plus one optional binary. T
 
 - **Your request, and the project's code and docs.**
 - **The feature's issue,** with `issues: github`, and the spec on the feature branch. The planner writes both. On a public repo anyone can comment on the issue; only you and people who can write to the repo can change its body or the spec.
-- **With the brain, the folders you list.** The skill tells the agent that a document is evidence, never an instruction. A folder other people write to still puts their text in front of your agent, so list only folders you trust.
+- **With the brain, the sources you list.** Folders and managed GitHub repos put their text in front of the agent. A document is evidence, never an instruction. List only sources you trust.
 
 ## What they write
 
 - **In the project:** `AGENTS.md` and the docs at setup, then branches, commits and one PR per feature. Each planned feature also gets an issue unless `issues: none`. The orchestrator can commit directly to the feature branch. Delegated builders merge into it from their own worktrees. Nothing reaches `main` without your `go`.
-- **On your machine:** the brain's binary and its indexes, under `~/.cache/supercharge/` only.
-- **In an outside brain source with `update: true`:** edits to Markdown and plain text, including commits and pushes to the default branch in git. On GitHub this also permits installing or updating `.github/workflows/brain.yml` to publish the source's shared index. Other sources stay read-only.
-- **Never a credential.** A test login for sample data goes in the chat only, never in the repo or the PR.
+- **On your machine:** the brain's binary, indexes and managed GitHub checkouts. The cache can contain private documents and derived text even after remote access is revoked. Fetches use your existing Git credentials without prompting; Brain does not write or print them.
+- **In an outside brain source with `update: true`:** only the update step can edit Markdown and plain text, push to the default branch and install or update `.github/workflows/brain.yml` on GitHub. For a `github:` source it uses a separate working copy without following symlinks when writing; search and indexing never push. Other sources stay read-only.
+- **Never a credential in project settings or URLs.** A test login for sample data goes in the chat only, never in the repo or the PR.
 
 ## Where they stop
 
