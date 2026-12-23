@@ -120,11 +120,12 @@ pub fn walk(source: &Source) -> Result<Walk> {
     let root = source.root.as_path();
     let mut out = Walk::default();
     match &source.kind {
-        Kind::Outside => walk_from(root, root, &mut out)?,
+        Kind::Outside => walk_from(root, root, &mut out, true)?,
+        Kind::Github { .. } => walk_from(root, root, &mut out, false)?,
         Kind::Project { docs } => {
             let start = root.join(docs);
             if start.is_dir() {
-                walk_from(root, &start, &mut out)?;
+                walk_from(root, &start, &mut out, true)?;
             }
             for name in PROJECT_FILES {
                 let path = root.join(name);
@@ -165,7 +166,7 @@ pub fn walk(source: &Source) -> Result<Walk> {
     Ok(out)
 }
 
-fn walk_from(root: &Path, start: &Path, out: &mut Walk) -> Result<()> {
+fn walk_from(root: &Path, start: &Path, out: &mut Walk, follow_file_links: bool) -> Result<()> {
     let mut stack = vec![start.to_path_buf()];
     while let Some(dir) = stack.pop() {
         for entry in fs::read_dir(&dir).with_context(|| format!("reading {}", dir.display()))? {
@@ -176,7 +177,8 @@ fn walk_from(root: &Path, start: &Path, out: &mut Walk) -> Result<()> {
             }
             let path = entry.path();
             let kind = entry.file_type()?;
-            let (is_dir, meta) = if kind.is_symlink() {
+            // A remote repo could point a link at a private file on this machine.
+            let (is_dir, meta) = if kind.is_symlink() && follow_file_links {
                 match fs::metadata(&path) {
                     Ok(m) if m.is_file() => (false, Some(m)),
                     _ => continue,

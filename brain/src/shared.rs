@@ -9,7 +9,11 @@
 //! checked once more against the meta the index records. The GitHub access is `gh`, which the
 //! bundle already needs.
 
-use crate::{embed, store::Store};
+use crate::{
+    embed,
+    sources::{Kind, Source},
+    store::Store,
+};
 use anyhow::{bail, Context, Result};
 use flate2::{read::GzDecoder, write::GzEncoder, Compression};
 use serde::{Deserialize, Serialize};
@@ -147,14 +151,28 @@ fn assets(repo: &str) -> Result<Vec<Asset>, String> {
     Ok(view.assets)
 }
 
-/// Pulls the newest index built by this model and binary version into `index_path`, ready for
-/// `index` to bring up to date, when `root` is a brain repo.
-pub fn pull(root: &Path, index_path: &Path) -> Outcome {
-    let Some(repo) = brain_repo(root) else {
-        return Outcome::NotABrain;
+/// Pulls the newest compatible index for this brain repo, ready for `index` to bring up to date.
+pub fn pull(source: &Source, index_path: &Path) -> Outcome {
+    let root = &source.root;
+    let origin;
+    let repo = if let Kind::Github { repo } = &source.kind {
+        if !root.join(WORKFLOW).is_file() {
+            return Outcome::NotABrain;
+        }
+        repo
+    } else {
+        let Some(name) = brain_repo(root) else {
+            return Outcome::NotABrain;
+        };
+        origin = name;
+        &origin
     };
-    match try_pull(&repo, root, index_path) {
+    match try_pull(repo, root, index_path) {
         Ok(p) => Outcome::Pulled(p),
+        // A credential helper or GitHub client may include secrets in its diagnostics.
+        Err(_) if matches!(source.kind, Kind::Github { .. }) => {
+            Outcome::Declined("no usable GitHub release index".into())
+        }
         Err(reason) => Outcome::Declined(reason),
     }
 }
