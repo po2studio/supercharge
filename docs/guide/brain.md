@@ -6,7 +6,7 @@ Optional. `/brain <question>` answers from your project's docs and listed source
 
 `brain` comes with the bundle; leave it out at install and nothing else changes. The first `/brain` in a project shows the download size and cache path and waits for `go`. Then it downloads one binary (about 176 MB, from this repo's releases, cached in `~/.cache/supercharge/brain/<version>/`) for Linux x64 or arm64 (glibc 2.34 or newer) or macOS arm64 or x64, checks its sha256 (a mismatch aborts and runs nothing), indexes and answers. Search and indexing write only to the cache, never to the project or an upstream repo.
 
-**`github:` needs Brain 0.8.0 or later.** The skill still downloads the pinned 0.7.1 release, which only supports `path:` entries. Installing or updating the skill alone does not upgrade that pin.
+**`github:` needs Brain 0.8.0 or later.** If you installed the skills globally before this release, run `npx skills update -g`. The next `/brain` asks before downloading the new binary, even if an older version is cached.
 
 ## Sources
 
