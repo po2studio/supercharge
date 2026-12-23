@@ -30,7 +30,7 @@ use store::Store;
     long_about = "Run inside a project: brain search \"<question>\" brings the index up to date, then returns the best \
 matches for the question as asked. It reads the project's docs folder (the `docs` key in AGENTS.md), \
 README.md and AGENTS.md, plus each `path:` folder or `github: owner/repo` in the `brain:` list of AGENTS.md's `## Supercharge` block. \
-GitHub sources need noninteractive Git access over HTTPS. Brain caches a read copy of the default branch and indexes under ~/.cache/supercharge/. \
+GitHub sources need noninteractive Git access (HTTPS or your SSH rewrite). Brain caches a read copy of the default branch and indexes under ~/.cache/supercharge/. \
 Search checks GitHub after 15 minutes; `brain index` refreshes immediately. A failed sync skips that source. Nothing is pushed."
 )]
 struct Cli {

@@ -38,11 +38,7 @@ fn refresh_with(
 
     // Invalidate even a still-fresh checkout before a forced attempt. No later error may
     // give a search permission to use it.
-    match fs::remove_file(&stamp) {
-        Ok(()) => {}
-        Err(e) if e.kind() == io::ErrorKind::NotFound => {}
-        Err(e) => return Err(e).context("cannot invalidate GitHub checkout freshness"),
-    }
+    remove_if_present(&stamp).context("cannot invalidate GitHub checkout freshness")?;
 
     let local = || command(git(), root, &git_dir, false);
     let mut recover = false;
@@ -51,7 +47,14 @@ fn refresh_with(
         if !recover {
             fs::create_dir(root).context("cannot create managed GitHub checkout")?;
         }
-        if !is_directory(&git_dir)? || !git_dir.join("HEAD").is_file() {
+        if is_directory(&git_dir)? {
+            // Only Brain writes here, under sync.lock. A killed Git process may have
+            // left its own lock between invalidating the stamp and finishing checkout.
+            for name in ["index.lock", "HEAD.lock", "refs/brain/default.lock"] {
+                remove_if_present(&git_dir.join(name))?;
+            }
+        }
+        if !git_dir.join("HEAD").is_file() {
             run(
                 local(),
                 &["init", "--quiet", "--template="],
@@ -119,6 +122,18 @@ fn refresh_with(
         .and_then(|mut file| file.write_all(revision.as_bytes()))
         .context("cannot record GitHub checkout freshness")?;
     Ok((revision.to_owned(), true))
+}
+
+fn remove_if_present(path: &Path) -> io::Result<()> {
+    match fs::remove_file(path) {
+        Err(e) if e.kind() == io::ErrorKind::NotFound => Ok(()),
+        result => result,
+    }
+}
+
+/// Read history from the managed repo, never from a caller's worktree or Git hook.
+pub fn history(root: &Path) -> Command {
+    command(Command::new("git"), root, &root.join(".git"), false)
 }
 
 fn is_sha(revision: &str) -> bool {
@@ -205,11 +220,18 @@ fn command(mut git: Command, root: &Path, git_dir: &Path, fetch: bool) -> Comman
         .arg(root);
     if fetch {
         // Keep the user's Git credentials and URL configuration for the network only.
-        git.args([
+        // Honor GitHub HTTPS-to-SSH rewrites without prompting or accepting new host keys.
+        git.env(
+            "GIT_SSH_COMMAND",
+            "ssh -oBatchMode=yes -oStrictHostKeyChecking=yes",
+        )
+        .args([
             "-c",
             "protocol.allow=never",
             "-c",
             "protocol.https.allow=always",
+            "-c",
+            "protocol.ssh.allow=always",
         ]);
     } else {
         git.env_remove("GIT_CONFIG_COUNT")
@@ -365,6 +387,23 @@ mod tests {
         fs::write(f.root.join("leftover.md"), "interrupted checkout").unwrap();
         assert_eq!(f.sync_now(false).unwrap(), (original, true));
         assert!(!f.root.join("leftover.md").exists());
+    }
+
+    #[test]
+    fn interrupted_fetch_and_checkout_do_not_require_manual_lock_cleanup() {
+        let f = Fixture::new();
+        f.sync_now(false).unwrap();
+        fs::remove_file(f.stamp()).unwrap();
+        for lock in ["index.lock", "refs/brain/default.lock", "HEAD.lock"] {
+            fs::write(f.root.join(".git").join(lock), "").unwrap();
+        }
+        fs::write(f.remote.join("old.md"), "next revision").unwrap();
+        f.local(&["commit", "-qam", "new revision"]);
+        f.sync_now(false).unwrap();
+        assert_eq!(
+            fs::read_to_string(f.root.join("old.md")).unwrap(),
+            "next revision"
+        );
     }
 
     #[test]

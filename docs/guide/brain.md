@@ -24,7 +24,7 @@ brain:
 
 ### GitHub sources
 
-Brain fetches the default branch over HTTPS using Git. Public repos need no sign-in. For private repos, configure a Git credential helper for GitHub.com with read access, or run `gh auth login --hostname github.com` if needed, then `gh auth setup-git --hostname github.com` to let Git use your `gh` login. Brain fetches without prompting and does not store or print credentials. Do not put tokens in `AGENTS.md` or in a remote URL.
+Brain gives Git the HTTPS URL of the default branch's repo. Public repos need no sign-in over HTTPS. For private repos, configure a Git credential helper for GitHub.com with read access, or run `gh auth login --hostname github.com` if needed, then `gh auth setup-git --hostname github.com` to let Git use your `gh` login. If Git rewrites GitHub URLs to SSH, the host key must already be trusted and the SSH key usable without prompting. Brain does not store or print credentials. Do not put tokens in `AGENTS.md` or in a remote URL.
 
 The first `brain search` or `brain index` clones the repo. Searches in any project listing it reuse the checkout for 15 minutes after its last successful sync, without contacting GitHub or extending the window. The first search at or after expiry checks the current default branch, picking up additions, edits and deletions even if the branch was renamed. Run `brain index` to force that check now. Results name the repo (e.g. `github:example-org/knowledge`) and give a repo-relative path.
 

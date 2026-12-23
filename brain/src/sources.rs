@@ -66,18 +66,40 @@ struct Config {
 }
 
 #[derive(Debug, Deserialize)]
-#[serde(untagged, deny_unknown_fields)]
+#[serde(try_from = "Fields")]
 enum Entry {
-    Folder {
-        path: String,
-        #[serde(rename = "update")]
-        _update: Option<bool>,
-    },
-    Github {
-        github: String,
-        #[serde(rename = "update")]
-        _update: Option<bool>,
-    },
+    Folder { path: String },
+    Github { github: String },
+}
+
+// Read scalars as strings as before, including `path: ~` and numeric folder names.
+// An untagged enum would buffer them as nulls and numbers before parsing the path.
+fn listed<'de, D: serde::Deserializer<'de>>(d: D) -> Result<Option<String>, D::Error> {
+    String::deserialize(d).map(Some)
+}
+
+#[derive(Deserialize)]
+struct Fields {
+    #[serde(default, deserialize_with = "listed")]
+    path: Option<String>,
+    #[serde(default, deserialize_with = "listed")]
+    github: Option<String>,
+    #[serde(flatten)]
+    other: std::collections::BTreeMap<String, serde::de::IgnoredAny>,
+}
+
+impl TryFrom<Fields> for Entry {
+    type Error = &'static str;
+
+    fn try_from(fields: Fields) -> Result<Self, Self::Error> {
+        match (fields.path, fields.github) {
+            (Some(path), None) => Ok(Self::Folder { path }),
+            (None, Some(github)) if fields.other.keys().all(|key| key == "update") => {
+                Ok(Self::Github { github })
+            }
+            _ => Err("expected one path or github source, with optional update"),
+        }
+    }
 }
 
 fn github_source(repo: String) -> Result<Source> {
@@ -88,7 +110,7 @@ fn github_source(repo: String) -> Result<Source> {
         || owner.contains("--")
         || !owner
             .bytes()
-            .all(|c| c.is_ascii_alphanumeric() || c == b'-')
+            .all(|c| c.is_ascii_alphanumeric() || matches!(c, b'-' | b'_'))
         || !(1..=100).contains(&name.len())
         || matches!(name, "." | "..")
         || name.to_ascii_lowercase().ends_with(".git")
@@ -391,6 +413,17 @@ mod tests {
         assert_eq!(r.outside.len(), 2);
         assert_eq!(r.outside[0].label, "github:Team-1/Docs_v2.1");
         assert_ne!(r.outside[0].key(), r.outside[1].key());
+    }
+
+    #[test]
+    fn existing_scalar_paths_and_managed_github_owners_can_coexist() {
+        let dir = project(Some(
+            "brain:\n  - path: 2024\n    note: archive\n  - path: ~\n    update: yes\n  - github: mona_acme/policies",
+        ));
+        let r = resolved(dir.path()).unwrap();
+        assert_eq!(r.outside[0].label, "2024");
+        assert_eq!(r.outside[1].label, "~");
+        assert_eq!(r.outside[2].label, "github:mona_acme/policies");
     }
 
     #[test]

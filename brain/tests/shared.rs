@@ -24,6 +24,7 @@ fn git(dir: &Path, args: &[&str]) -> String {
         .env("GIT_CONFIG_GLOBAL", "/dev/null")
         .env("GIT_CONFIG_SYSTEM", "/dev/null")
         .env("GIT_AUTHOR_NAME", "t")
+        .env("GIT_COMMITTER_DATE", "2020-02-03T12:00:00Z")
         .env("GIT_AUTHOR_EMAIL", "t@example.com")
         .env("GIT_COMMITTER_NAME", "t")
         .env("GIT_COMMITTER_EMAIL", "t@example.com")
@@ -331,12 +332,17 @@ fn github_search_shares_a_local_window_then_refreshes_the_current_default_branch
     ok(env.run(a.path(), &["--source", ".", "index"]));
     assert!(!env.cache.path().join("github").exists() && env.gh.calls().is_empty());
 
-    let hits = json(env.run(a.path(), SEARCH));
+    let hits = json(
+        env.command(a.path(), SEARCH)
+            .env("GIT_DIR", a.path().join("unrelated.git"))
+            .output()
+            .unwrap(),
+    );
     let first = &hits[0];
     assert_eq!(first["source"], REMOTE, "{hits}");
     assert_eq!(first["path"], "finance/invoices.md");
     assert!(first["snippet"].as_str().unwrap().contains("Hafnarbakki"));
-    assert!(first["date"].is_string());
+    assert_eq!(first["date"], "2020-02-03");
     assert!(Path::new(first["file"].as_str().unwrap()).starts_with(env.cache.path()));
     let stats = json(env.run(a.path(), &["stats", "--json"]));
     let remote = source(&stats, REMOTE);
@@ -458,6 +464,34 @@ fn invalid_config_and_failed_first_clone_do_not_contact_other_repos_or_break_loc
     assert_eq!(local[0]["source"], "project");
     assert!(env.gh.calls().is_empty());
     assert_eq!(json(env.run(a.path(), SEARCH))[0]["source"], REMOTE);
+}
+
+#[test]
+fn git_can_rewrite_https_to_noninteractive_ssh() {
+    use std::os::unix::fs::PermissionsExt;
+    let env = Github::new();
+    let a = env.project();
+    // Serve the local fixture over Git's SSH transport, refusing interactive options.
+    let ssh = env.gh.bin.path().join("ssh");
+    fs::write(&ssh, r#"#!/bin/sh
+case "$*" in
+  *-oBatchMode=yes*-oStrictHostKeyChecking=yes*git@github.com*) exec git upload-pack "$TEST_REMOTE" ;;
+  *) exit 1 ;;
+esac
+"#).unwrap();
+    fs::set_permissions(&ssh, fs::Permissions::from_mode(0o755)).unwrap();
+    let hits = json(
+        env.command(a.path(), SEARCH)
+            .env("GIT_CONFIG_KEY_0", "url.git@github.com:.insteadOf")
+            .env("GIT_CONFIG_VALUE_0", "https://github.com/")
+            .env_remove("GIT_ALLOW_PROTOCOL")
+            .env("GIT_SSH_VARIANT", "ssh")
+            .env("TEST_REMOTE", env.remote.path())
+            .env("HTTPS_PROXY", "http://127.0.0.1:1")
+            .output()
+            .unwrap(),
+    );
+    assert_eq!(hits[0]["source"], REMOTE);
 }
 
 #[test]

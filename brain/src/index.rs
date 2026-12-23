@@ -240,11 +240,11 @@ fn git_dates(source: &Source) -> HashMap<String, String> {
         });
         args.extend(PROJECT_FILES.map(String::from));
     }
-    let Ok(out) = Command::new("git")
-        .args(&args)
-        .current_dir(&source.root)
-        .output()
-    else {
+    let mut git = match source.kind {
+        Kind::Github { .. } => crate::github::history(&source.root),
+        _ => Command::new("git"),
+    };
+    let Ok(out) = git.args(&args).current_dir(&source.root).output() else {
         return dates;
     };
     if !out.status.success() {

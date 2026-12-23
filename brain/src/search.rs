@@ -409,7 +409,8 @@ fn nearest_codes(
                 Ok((r.get(0)?, r.get(1)?))
             })?;
     let mut near = match (low, high) {
-        (Some(low), Some(high)) if threads > 1 && high > low => {
+        // Worker connections cannot join a managed source's pinned read snapshot.
+        (Some(low), Some(high)) if threads > 1 && high > low && store.conn.is_autocommit() => {
             let path = store.path()?;
             let width = (high - low) / threads as i64 + 1;
             let parts: Vec<Result<Vec<(u32, i64)>>> = std::thread::scope(|scope| {
@@ -721,6 +722,18 @@ mod tests {
                 one
             );
         }
+    }
+
+    #[test]
+    fn parallel_candidates_belong_to_the_same_snapshot_as_their_text() {
+        let (_dir, sources) = brain(DOCS);
+        let store = &sources[0].store;
+        let query = vecs::code(&Fake.embed_query("leave").unwrap());
+        store.conn.execute_batch("BEGIN").unwrap();
+        let before = nearest_codes(store, &query, 20, 1).unwrap();
+        let writer = rusqlite::Connection::open(store.path().unwrap()).unwrap();
+        writer.execute("DELETE FROM chunks", []).unwrap();
+        assert_eq!(nearest_codes(store, &query, 20, 2).unwrap(), before);
     }
 
     #[test]
