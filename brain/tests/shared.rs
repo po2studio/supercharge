@@ -24,6 +24,7 @@ fn git(dir: &Path, args: &[&str]) -> String {
         .env("GIT_CONFIG_GLOBAL", "/dev/null")
         .env("GIT_CONFIG_SYSTEM", "/dev/null")
         .env("GIT_AUTHOR_NAME", "t")
+        .env("GIT_COMMITTER_DATE", "2020-02-03T12:00:00Z")
         .env("GIT_AUTHOR_EMAIL", "t@example.com")
         .env("GIT_COMMITTER_NAME", "t")
         .env("GIT_COMMITTER_EMAIL", "t@example.com")
@@ -259,6 +260,266 @@ fn source<'a>(index: &'a Value, label: &str) -> &'a Value {
 
 fn asset_name(model: &str, version: &str, commit: &str) -> String {
     format!("brain-index_{model}_{version}_{commit}.sqlite.gz.001")
+}
+
+/// Exercise the real Git transport without credentials or access to the network.
+struct Github {
+    remote: TempDir,
+    cache: TempDir,
+    gh: FakeGh,
+}
+
+impl Github {
+    fn new() -> Self {
+        Self {
+            remote: brain_repo(),
+            cache: TempDir::new().unwrap(),
+            gh: FakeGh::new(),
+        }
+    }
+
+    fn project(&self) -> TempDir {
+        let dir = TempDir::new().unwrap();
+        write(
+            dir.path(),
+            "AGENTS.md",
+            "## Supercharge\n```yaml\nbrain:\n  - github: acme/brain\n```\n",
+        );
+        dir
+    }
+
+    fn command(&self, cwd: &Path, args: &[&str]) -> Command {
+        let mut cmd = Command::new(BIN);
+        cmd.current_dir(cwd)
+            .env_clear()
+            .env("PATH", self.gh.path())
+            .env("SUPERCHARGE_CACHE_DIR", self.cache.path())
+            .env("FAKE_GH_DIR", self.gh.release.path())
+            .env("GIT_CONFIG_NOSYSTEM", "1")
+            .env("GIT_CONFIG_GLOBAL", "/dev/null")
+            .env("GIT_ALLOW_PROTOCOL", "file")
+            .env("GIT_CONFIG_COUNT", "1")
+            .env(
+                "GIT_CONFIG_KEY_0",
+                format!("url.file://{}.insteadOf", self.remote.path().display()),
+            )
+            .env("GIT_CONFIG_VALUE_0", "https://github.com/acme/brain.git")
+            .args(args);
+        cmd
+    }
+
+    fn run(&self, cwd: &Path, args: &[&str]) -> Output {
+        self.command(cwd, args).output().unwrap()
+    }
+}
+
+const REMOTE: &str = "github:acme/brain";
+const SEARCH: &[&str] = &[
+    "search",
+    "Who paid invoice INV-2024-0042?",
+    "--json",
+    "-k",
+    "10",
+];
+
+#[test]
+fn github_search_shares_a_local_window_then_refreshes_the_current_default_branch() {
+    let env = Github::new();
+    let a = env.project();
+    let b = env.project();
+    let stats = json(env.run(a.path(), &["stats", "--json"]));
+    assert_eq!(source(&stats, REMOTE)["indexed"], false);
+    ok(env.run(a.path(), &["--source", ".", "index"]));
+    assert!(!env.cache.path().join("github").exists() && env.gh.calls().is_empty());
+
+    let hits = json(
+        env.command(a.path(), SEARCH)
+            .env("GIT_DIR", a.path().join("unrelated.git"))
+            .output()
+            .unwrap(),
+    );
+    let first = &hits[0];
+    assert_eq!(first["source"], REMOTE, "{hits}");
+    assert_eq!(first["path"], "finance/invoices.md");
+    assert!(first["snippet"].as_str().unwrap().contains("Hafnarbakki"));
+    assert_eq!(first["date"], "2020-02-03");
+    assert!(Path::new(first["file"].as_str().unwrap()).starts_with(env.cache.path()));
+    let stats = json(env.run(a.path(), &["stats", "--json"]));
+    let remote = source(&stats, REMOTE);
+    let root = Path::new(remote["root"].as_str().unwrap());
+    let marker = root.parent().unwrap().join("last-sync");
+    let original = fs::metadata(&marker).unwrap().modified().unwrap();
+    let calls = env.gh.calls();
+    let upstream = env.remote.path();
+    git(upstream, &["switch", "-c", "new-default"]);
+    write(
+        upstream,
+        "finance/invoices.md",
+        "INV-2024-0042 is now disputed.",
+    );
+    git(upstream, &["rm", "policies/animals.md"]);
+    write(upstream, "new.md", "Dogs require management approval.");
+    git(upstream, &["add", "-A"]);
+    git(upstream, &["commit", "-m", "Change the policies"]);
+    let local = ok(env
+        .command(b.path(), &["search", "INV-2024-0042"])
+        .env("GIT_ALLOW_PROTOCOL", "none")
+        .output()
+        .unwrap());
+    assert!(
+        local.contains("[github:acme/brain] finance/invoices.md") && local.contains("Hafnarbakki")
+    );
+    assert_eq!(fs::metadata(&marker).unwrap().modified().unwrap(), original);
+    assert_eq!(env.gh.calls(), calls);
+
+    fs::File::open(&marker)
+        .unwrap()
+        .set_modified(std::time::SystemTime::now() - std::time::Duration::from_secs(900))
+        .unwrap();
+    let changed = json(env.run(a.path(), SEARCH));
+    assert!(changed[0]["snippet"].as_str().unwrap().contains("disputed"));
+    let paths: Vec<_> = changed
+        .as_array()
+        .unwrap()
+        .iter()
+        .map(|h| &h["path"])
+        .collect();
+    assert!(paths.iter().any(|p| **p == "new.md"));
+    assert!(!paths.iter().any(|p| **p == "policies/animals.md"));
+    let sha = git(upstream, &["rev-parse", "HEAD"]);
+    let stats = json(env.run(b.path(), &["stats", "--json"]));
+    assert_eq!(source(&stats, REMOTE)["revision"], sha);
+    assert!(ok(env.run(a.path(), &["stats"])).contains(&sha));
+    fs::remove_file(b.path().join("AGENTS.md")).unwrap();
+    write(b.path(), "AGENTS.md", "No outside sources.");
+    assert!(json(env.run(b.path(), SEARCH))
+        .as_array()
+        .unwrap()
+        .iter()
+        .all(|h| h["source"] == "project"));
+}
+
+#[test]
+fn forced_index_seeds_from_a_release_and_denial_disables_the_cached_copy_until_recovery() {
+    let env = Github::new();
+    let a = env.project();
+    let names = pack(env.remote.path(), &env.gh, &[]);
+    env.gh.publish(&[&names[0]]);
+    let first = json(env.run(a.path(), &["index", "--json"]));
+    assert_eq!(source(&first, REMOTE)["embedded_chunks"], 0);
+    assert_eq!(
+        source(&first, REMOTE)["shared"]["commit"],
+        git(env.remote.path(), &["rev-parse", "HEAD"])
+    );
+    for args in [&["index", "--json"][..], SEARCH] {
+        let denied = env
+            .command(a.path(), args)
+            .env("GIT_ALLOW_PROTOCOL", "none")
+            .output()
+            .unwrap();
+        assert!(String::from_utf8_lossy(&denied.stderr).contains(REMOTE));
+        let result = json(denied);
+        assert!(!result.to_string().contains("finance/invoices.md"));
+        if args == SEARCH {
+            assert!(result
+                .as_array()
+                .unwrap()
+                .iter()
+                .all(|h| h["source"] == "project"));
+        } else {
+            assert_eq!(result["sources"].as_array().unwrap().len(), 1);
+        }
+    }
+    assert_eq!(json(env.run(a.path(), SEARCH))[0]["source"], REMOTE);
+    assert_eq!(env.gh.calls().matches("release download").count(), 1);
+}
+
+#[test]
+fn invalid_config_and_failed_first_clone_do_not_contact_other_repos_or_break_local_search() {
+    let env = Github::new();
+    let a = env.project();
+    let config = a.path().join("AGENTS.md");
+    let good = fs::read_to_string(&config).unwrap();
+    fs::write(
+        &config,
+        good.replace(
+            "acme/brain",
+            "acme/brain\n  - github: user:private-token@host/repo",
+        ),
+    )
+    .unwrap();
+    let invalid = env.run(a.path(), SEARCH);
+    assert!(!invalid.status.success());
+    assert!(!String::from_utf8_lossy(&invalid.stderr).contains("private-token"));
+    assert!(!env.cache.path().join("github").exists());
+
+    fs::write(config, good).unwrap();
+    let denied = env
+        .command(a.path(), SEARCH)
+        .env("GIT_ALLOW_PROTOCOL", "none")
+        .output()
+        .unwrap();
+    assert!(String::from_utf8_lossy(&denied.stderr).contains(REMOTE));
+    let local = json(denied);
+    assert_eq!(local[0]["source"], "project");
+    assert!(env.gh.calls().is_empty());
+    assert_eq!(json(env.run(a.path(), SEARCH))[0]["source"], REMOTE);
+}
+
+#[test]
+fn git_can_rewrite_https_to_noninteractive_ssh() {
+    use std::os::unix::fs::PermissionsExt;
+    let env = Github::new();
+    let a = env.project();
+    // Serve the local fixture over Git's SSH transport, refusing interactive options.
+    let ssh = env.gh.bin.path().join("ssh");
+    fs::write(&ssh, r#"#!/bin/sh
+case "$*" in
+  *-oBatchMode=yes*-oStrictHostKeyChecking=yes*git@github.com*) exec git upload-pack "$TEST_REMOTE" ;;
+  *) exit 1 ;;
+esac
+"#).unwrap();
+    fs::set_permissions(&ssh, fs::Permissions::from_mode(0o755)).unwrap();
+    let hits = json(
+        env.command(a.path(), SEARCH)
+            .env("GIT_CONFIG_KEY_0", "url.git@github.com:.insteadOf")
+            .env("GIT_CONFIG_VALUE_0", "https://github.com/")
+            .env_remove("GIT_ALLOW_PROTOCOL")
+            .env("GIT_SSH_VARIANT", "ssh")
+            .env("TEST_REMOTE", env.remote.path())
+            .env("HTTPS_PROXY", "http://127.0.0.1:1")
+            .output()
+            .unwrap(),
+    );
+    assert_eq!(hits[0]["source"], REMOTE);
+}
+
+#[test]
+fn simultaneous_first_searches_do_not_follow_remote_file_links_or_share_partial_indexes() {
+    let env = Github::new();
+    let upstream = env.remote.path();
+    let secret = env.cache.path().join("private.txt");
+    fs::write(&secret, "Private invoice INV-2024-0042").unwrap();
+    std::os::unix::fs::symlink(&secret, upstream.join("leak.txt")).unwrap();
+    git(upstream, &["add", "leak.txt"]);
+    git(upstream, &["commit", "-m", "File link"]);
+    let a = env.project();
+    let b = env.project();
+    std::thread::scope(|scope| {
+        let one = scope.spawn(|| json(env.run(a.path(), SEARCH)));
+        let two = json(env.run(b.path(), SEARCH));
+        for result in [one.join().unwrap(), two] {
+            let files: Vec<_> = result
+                .as_array()
+                .unwrap()
+                .iter()
+                .filter(|h| h["source"] == REMOTE)
+                .map(|h| h["path"].as_str().unwrap())
+                .collect();
+            assert_eq!(files.len(), 3, "{result}");
+            assert!(!files.contains(&"leak.txt"));
+        }
+    });
 }
 
 // AC 1: a fresh clone of a brain whose CI has published an index downloads it and embeds only

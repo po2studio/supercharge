@@ -28,3 +28,11 @@
   question: "What is the maximum I can claim for a hotel when travelling?"
   expect: [policies/travel-expenses.md]
   answer: "The travel expenses policy sets the limits."
+- id: outside-api-throttle
+  question: "What response do we get if we send too many requests to the public API?"
+  expect: [product/api-rate-limits.md]
+  answer: "HTTP 429 with a Retry-After header."
+- id: outside-trip-deadline
+  question: "How long do I have to submit my expenses after getting back from a business trip?"
+  expect: [policies/travel-expenses.md]
+  answer: "File the expense report within 14 days of returning."

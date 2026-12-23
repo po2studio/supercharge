@@ -6,6 +6,7 @@ mod dedup;
 mod doc;
 mod embed;
 mod eval;
+mod github;
 mod index;
 mod search;
 mod shared;
@@ -25,11 +26,12 @@ use store::Store;
 #[derive(Parser)]
 #[command(
     version,
-    about = "Search a project's docs and the folders it lists as sources, on the CPU, offline: brain search \"<question>\"",
+    about = "Search a project's docs, local folders and GitHub repos: brain search \"<question>\"",
     long_about = "Run inside a project: brain search \"<question>\" brings the index up to date, then returns the best \
 matches for the question as asked. It reads the project's docs folder (the `docs` key in AGENTS.md), \
-README.md and AGENTS.md, and each folder in the `brain:` list of AGENTS.md's `## Supercharge` block. \
-Indexes live under ~/.cache/supercharge/; nothing is written into a project or a source."
+README.md and AGENTS.md, plus each `path:` folder or `github: owner/repo` in the `brain:` list of AGENTS.md's `## Supercharge` block. \
+GitHub sources need noninteractive Git access (HTTPS or your SSH rewrite). Brain caches a read copy of the default branch and indexes under ~/.cache/supercharge/. \
+Search checks GitHub after 15 minutes; `brain index` refreshes immediately. A failed sync skips that source. Nothing is pushed."
 )]
 struct Cli {
     /// The project's folder; by default the git repo (or the folder with an AGENTS.md) containing the current directory.
@@ -56,12 +58,12 @@ enum Command {
         #[arg(long)]
         json: bool,
     },
-    /// Bring the index of each source up to date: embed only the files whose content changed.
+    /// Refresh GitHub sources now and index all sources, embedding only changed files.
     Index {
         #[arg(long)]
         json: bool,
     },
-    /// The sources this project reads, what is indexed in each, and what the last index run did.
+    /// Show sources, indexed revisions and the last index run without contacting GitHub.
     Stats {
         #[arg(long)]
         json: bool,
@@ -176,10 +178,35 @@ struct Combined {
     sources: Vec<Named>,
 }
 
+/// Hold one repo's lock from the freshness check until a complete SQLite read snapshot
+/// is open. Never hold two locks: projects can list the same repos in opposite orders.
+struct Sync {
+    _lock: std::fs::File,
+    revision: String,
+    fetched: bool,
+}
+
+fn sync(repo: &str, root: &Path, force: bool) -> Result<Sync> {
+    let dir = root.parent().context("missing GitHub cache directory")?;
+    std::fs::create_dir_all(dir)?;
+    let lock = std::fs::File::options()
+        .create(true)
+        .append(true)
+        .open(dir.join("sync.lock"))?;
+    lock.lock()?;
+    let (revision, fetched) = github::refresh(repo, root, force)?;
+    Ok(Sync {
+        _lock: lock,
+        revision,
+        fetched,
+    })
+}
+
 /// Brings the index of every live source up to date, and opens each for reading.
 fn index_sources(
     resolved: &Resolved,
     embedder: &mut dyn embed::Embedder,
+    force: bool,
 ) -> Result<(Combined, Vec<Opened>)> {
     let mut combined = Combined {
         total: index::Report::default(),
@@ -187,10 +214,44 @@ fn index_sources(
     };
     let mut opened = Vec::new();
     for source in resolved.live() {
+        let synced = match &source.kind {
+            sources::Kind::Github { repo } => match sync(repo, &source.root, force) {
+                Ok(sync) => Some(sync),
+                Err(error) => {
+                    eprintln!("brain: warning: skipping {}: {error:#}", source.label);
+                    continue;
+                }
+            },
+            _ => None,
+        };
         let path = store::index_path(&source.key())?;
-        let shared = pull_shared(source, &path)?;
+        if let (false, Some(sync)) = (force, &synced) {
+            // Follow-up questions can use the indexed snapshot without a walk or Git log.
+            if let Some(store) = Store::open(&path)? {
+                store.conn.execute_batch("BEGIN")?;
+                if store.meta("github_revision")?.as_ref() == Some(&sync.revision) {
+                    opened.push(Opened::new(source, store));
+                    continue;
+                }
+            }
+        }
+        let shared = if synced.as_ref().is_none_or(|s| s.fetched) {
+            pull_shared(source, &path)?
+        } else {
+            None
+        };
         let mut store = Store::create(&path, &source.root)?;
+        if synced.is_some() {
+            // An interrupted index must not pass the revision check on the next search.
+            store.set_meta("github_revision", "")?;
+        }
         let report = index::index(source, &mut store, embedder, true)?;
+        if let Some(sync) = &synced {
+            store.set_meta("github_revision", &sync.revision)?;
+            store
+                .conn
+                .execute_batch("BEGIN; SELECT 1 FROM meta LIMIT 1;")?;
+        }
         combined.total.add(&source.label, &report);
         combined.sources.push(Named {
             source: source.label.clone(),
@@ -215,7 +276,7 @@ fn run() -> Result<()> {
         Command::Search { question, k, json } => {
             let resolved = resolve(&cli)?;
             let mut embedder = embed::Onnx::load()?;
-            let (_, opened) = index_sources(&resolved, &mut embedder)?;
+            let (_, opened) = index_sources(&resolved, &mut embedder, false)?;
             let question = question.join(" ");
             let hits = search::search(
                 &opened,
@@ -268,7 +329,7 @@ fn run() -> Result<()> {
         }
         Command::Index { json } => {
             let resolved = resolve(&cli)?;
-            let (combined, _) = index_sources(&resolved, &mut embed::Onnx::load()?)?;
+            let (combined, _) = index_sources(&resolved, &mut embed::Onnx::load()?, true)?;
             if *json {
                 println!("{}", serde_json::to_string(&combined)?);
             } else {
@@ -406,7 +467,7 @@ fn pull_shared(source: &Source, path: &Path) -> Result<Option<shared::Pulled>> {
     if source.is_project() || Store::open(path)?.is_some() {
         return Ok(None);
     }
-    Ok(match shared::pull(&source.root, path) {
+    Ok(match shared::pull(source, path) {
         shared::Outcome::NotABrain => None,
         shared::Outcome::Pulled(p) => Some(p),
         shared::Outcome::Declined(why) => {
@@ -521,7 +582,18 @@ fn stats(resolved: &Resolved, json: bool) -> Result<()> {
     let (mut files, mut chunks) = (0, 0);
     for source in resolved.live() {
         let path = store::index_path(&source.key())?;
-        let Some(store) = Store::open(&path)? else {
+        let mut store = Store::open(&path)?;
+        let mut revision = None;
+        if matches!(source.kind, sources::Kind::Github { .. }) {
+            if let Some(s) = &store {
+                s.conn.execute_batch("BEGIN")?;
+                revision = s.meta("github_revision")?.filter(|r| !r.is_empty());
+                if revision.is_none() {
+                    store = None;
+                }
+            }
+        }
+        let Some(store) = store else {
             sources.push(serde_json::json!({
                 "source": source.label,
                 "root": source.root,
@@ -541,6 +613,7 @@ fn stats(resolved: &Resolved, json: bool) -> Result<()> {
             "source": source.label,
             "root": source.root,
             "indexed": true,
+            "revision": revision,
             "index": path,
             "index_bytes": std::fs::metadata(&path)?.len(),
             "files": f,
@@ -584,6 +657,9 @@ fn stats(resolved: &Resolved, json: bool) -> Result<()> {
             s["index_bytes"]
         );
         println!("  indexed  {} files, {} chunks", s["files"], s["chunks"]);
+        if let Some(revision) = s["revision"].as_str() {
+            println!("  revision {revision}");
+        }
         if let Some(commit) = s["shared_index"]["commit"].as_str() {
             println!(
                 "  started from the shared index built at {}",

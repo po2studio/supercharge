@@ -19,11 +19,13 @@ pub enum Kind {
     Project { docs: String },
     /// A folder listed in `brain:` or given with `--source`: every text file in it.
     Outside,
+    /// A managed read copy, synced only when indexing or searching.
+    Github { repo: String },
 }
 
 #[derive(Debug, Clone)]
 pub struct Source {
-    /// `project`, or the path as it was listed.
+    /// `project`, the listed path, or `github:owner/repo`.
     pub label: String,
     pub kind: Kind,
     /// Absolute; canonical when the folder exists.
@@ -41,6 +43,7 @@ impl Source {
         match self.kind {
             Kind::Project { .. } => format!("project:{}", self.root.display()),
             Kind::Outside => self.root.to_string_lossy().into_owned(),
+            Kind::Github { .. } => self.label.to_ascii_lowercase(),
         }
     }
 
@@ -63,8 +66,77 @@ struct Config {
 }
 
 #[derive(Debug, Deserialize)]
-struct Entry {
-    path: String,
+#[serde(try_from = "Fields")]
+enum Entry {
+    Folder { path: String },
+    Github { github: String },
+}
+
+// Read scalars as strings as before, including `path: ~` and numeric folder names.
+// An untagged enum would buffer them as nulls and numbers before parsing the path.
+fn listed<'de, T: Deserialize<'de>, D: serde::Deserializer<'de>>(
+    d: D,
+) -> Result<Option<T>, D::Error> {
+    T::deserialize(d).map(Some)
+}
+
+#[derive(Deserialize)]
+struct Fields {
+    #[serde(default, deserialize_with = "listed")]
+    path: Option<String>,
+    #[serde(default, deserialize_with = "listed")]
+    github: Option<String>,
+    // Preserve ignored legacy folder options, but require unambiguous GitHub consent.
+    #[serde(default, deserialize_with = "listed")]
+    update: Option<serde_yaml_ng::Value>,
+    #[serde(flatten)]
+    other: std::collections::BTreeMap<String, serde::de::IgnoredAny>,
+}
+
+impl TryFrom<Fields> for Entry {
+    type Error = &'static str;
+
+    fn try_from(fields: Fields) -> Result<Self, Self::Error> {
+        match (fields.path, fields.github) {
+            (Some(path), None) => Ok(Self::Folder { path }),
+            (None, Some(github))
+                if fields.other.is_empty() && fields.update.is_none_or(|v| v.is_bool()) =>
+            {
+                Ok(Self::Github { github })
+            }
+            _ => Err("expected one path or github source, with optional boolean update"),
+        }
+    }
+}
+
+fn github_source(repo: String) -> Result<Source> {
+    let (owner, name) = repo.split_once('/').unwrap_or_default();
+    if !(1..=39).contains(&owner.len())
+        || owner.starts_with('-')
+        || owner.ends_with('-')
+        || owner.contains("--")
+        || !owner
+            .bytes()
+            .all(|c| c.is_ascii_alphanumeric() || matches!(c, b'-' | b'_'))
+        || !(1..=100).contains(&name.len())
+        || matches!(name, "." | "..")
+        || name.to_ascii_lowercase().ends_with(".git")
+        || !name
+            .bytes()
+            .all(|c| c.is_ascii_alphanumeric() || b"-_.".contains(&c))
+    {
+        bail!("`github:` must be a GitHub owner/repo, without a URL, credentials or ref");
+    }
+    let root = std::path::absolute(crate::store::cache_dir()?)?
+        .join("github")
+        .join(repo.to_ascii_lowercase())
+        .join("checkout");
+    Ok(Source {
+        label: format!("github:{repo}"),
+        kind: Kind::Github { repo },
+        exists: root.is_dir(),
+        root,
+    })
 }
 
 /// The YAML block under the `## Supercharge` heading of an `AGENTS.md`; no block, no config.
@@ -92,7 +164,7 @@ fn config_of(agents_md: &str) -> Result<Config> {
     }
     serde_yaml_ng::from_str::<Option<Config>>(&block)
         .map(Option::unwrap_or_default)
-        .context("the config block under `## Supercharge` in AGENTS.md is not valid: `docs:` is a folder, `brain:` a list of entries with a `path:`")
+        .context("the config block under `## Supercharge` in AGENTS.md is not valid: `docs:` is a folder, `brain:` a list of entries with exactly one `path:` or `github: owner/repo` and optional `update:`")
 }
 
 /// The project containing `from`: the nearest folder with a `.git`, else the nearest with an
@@ -122,11 +194,15 @@ pub struct Resolved {
 }
 
 impl Resolved {
-    /// The sources a search covers: the project, then the outside sources that exist.
+    /// The project, available local folders and remote sources (even before first sync).
     pub fn live(&self) -> Vec<&Source> {
         self.project
             .iter()
-            .chain(self.outside.iter().filter(|s| s.exists))
+            .chain(
+                self.outside
+                    .iter()
+                    .filter(|s| s.exists || matches!(s.kind, Kind::Github { .. })),
+            )
             .collect()
     }
 }
@@ -220,49 +296,46 @@ pub fn resolve(cwd: &Path, flags: &Flags) -> Result<Resolved> {
         None => None,
     };
 
-    let listed: Vec<(String, PathBuf)> = if flags.sources.is_empty() {
-        let base = root.as_deref().unwrap_or(&cwd);
-        config
-            .brain
-            .iter()
-            .map(|e| Ok((e.path.clone(), expand(&e.path, base)?)))
-            .collect::<Result<_>>()?
-    } else {
-        flags
-            .sources
-            .iter()
-            .map(|p| {
-                let text = p.to_string_lossy().into_owned();
-                let path = expand(&text, &cwd)?;
-                Ok((text, path))
-            })
-            .collect::<Result<_>>()?
-    };
     let mut outside: Vec<Source> = Vec::new();
     let mut warnings = Vec::new();
-    for (label, path) in listed {
-        // The same folder listed twice (an alias, a symlink) is one source.
-        if outside.iter().any(|s| s.root == path) {
-            continue;
+    let mut add = |source: Source| {
+        if outside.iter().any(|s| s.root == source.root) {
+            return;
         }
-        let exists = path.is_dir();
-        if !exists {
+        if !source.exists && matches!(source.kind, Kind::Outside) {
             warnings.push(format!(
-                "the source {label} is not a folder on this machine, so it is left out"
+                "the source {} is not a folder on this machine, so it is left out",
+                source.label
             ));
         }
-        // A folder that is literally called `project` must not pass for the project's docs.
-        let label = if label == PROJECT {
+        outside.push(source);
+    };
+    let folder = |label: String, base: &Path| -> Result<Source> {
+        let root = expand(&label, base)?;
+        let label = if label == PROJECT || label.starts_with("github:") {
             format!("./{label}")
         } else {
             label
         };
-        outside.push(Source {
+        Ok(Source {
             label,
             kind: Kind::Outside,
-            root: path,
-            exists,
-        });
+            exists: root.is_dir(),
+            root,
+        })
+    };
+    if flags.sources.is_empty() {
+        let base = root.as_deref().unwrap_or(&cwd);
+        for entry in config.brain {
+            add(match entry {
+                Entry::Folder { path, .. } => folder(path, base)?,
+                Entry::Github { github, .. } => github_source(github)?,
+            });
+        }
+    } else {
+        for path in &flags.sources {
+            add(folder(path.to_string_lossy().into_owned(), &cwd)?);
+        }
     }
     if project.is_none() && outside.is_empty() {
         bail!(
@@ -306,7 +379,14 @@ mod tests {
         .unwrap();
         assert_eq!(c.docs.as_deref(), Some("handbook"));
         // `update: true` is for the agents that read AGENTS.md; the binary only needs the paths.
-        let paths: Vec<_> = c.brain.iter().map(|e| e.path.as_str()).collect();
+        let paths: Vec<_> = c
+            .brain
+            .iter()
+            .map(|e| match e {
+                Entry::Folder { path, .. } => path.as_str(),
+                Entry::Github { .. } => panic!("expected a path"),
+            })
+            .collect();
         assert_eq!(paths, ["~/brains/client-a", "../policies"]);
     }
 
@@ -329,6 +409,53 @@ mod tests {
     fn a_broken_config_is_an_error_not_silence() {
         assert!(config_of(&agents("brain: nope")).is_err());
         assert!(config_of(&agents("brain:\n  - update: true")).is_err());
+    }
+
+    #[test]
+    fn github_is_one_source_across_case_variants_and_distinct_from_a_local_folder() {
+        let dir = project(Some(
+            "brain:\n  - github: Team-1/Docs_v2.1\n  - github: team-1/docs_v2.1\n    update: true\n  - path: .",
+        ));
+        let r = resolved(dir.path()).unwrap();
+        assert_eq!(r.outside.len(), 2);
+        assert_eq!(r.outside[0].label, "github:Team-1/Docs_v2.1");
+        assert_ne!(r.outside[0].key(), r.outside[1].key());
+    }
+
+    #[test]
+    fn existing_scalar_paths_and_managed_github_owners_can_coexist() {
+        let dir = project(Some(
+            "brain:\n  - path: 2024\n    note: archive\n  - path: ~\n    update: yes\n  - github: mona_acme/policies",
+        ));
+        let r = resolved(dir.path()).unwrap();
+        assert_eq!(r.outside[0].label, "2024");
+        assert_eq!(r.outside[1].label, "~");
+        assert_eq!(r.outside[2].label, "github:mona_acme/policies");
+    }
+
+    #[test]
+    fn reject_ambiguous_or_unsafe_sources_before_sync() {
+        for entry in [
+            "github: ../private",
+            "github: org/..",
+            "github: org/.",
+            "github: -org/repo",
+            "github: org/repo/ref",
+            "github: org/repo@branch",
+            "github: https://github.com/org/repo",
+            "github: token@org/repo",
+            "github: org/repo.git",
+            "github: org/repo\n    path: .",
+            "github: org/repo\n    branch: other",
+            "github: org/repo\n    update: {enabled: true}",
+            "github: org/repo\n    update: 'true'",
+            "github: org/repo\n    update: null",
+            "github: org/repo\n    update: false\n    update: true",
+            "github: org/repo\n    github: org/other",
+        ] {
+            let dir = project(Some(&format!("brain:\n  - github: org/valid\n  - {entry}")));
+            assert!(resolved(dir.path()).is_err(), "{entry}");
+        }
     }
 
     #[test]
