@@ -28,7 +28,7 @@ The skills CLI installs from this GitHub repo: `npx skills add po2studio/superch
 
 The binary is released from this repo ([ADR 0001](adr/0001-one-binary-in-the-bundle.md)). A tag `brain-vX.Y.Z` runs `.github/workflows/brain-release.yml`: it builds linux x64 and arm64, macOS arm64 and x64 on GitHub-hosted runners, smoke-tests each binary alone with an empty environment, and publishes a GitHub pre-release with the four binaries and their sha256. `skills/brain/brain.json` pins the version, and per platform the URL, size and sha256; the `brain` skill downloads with `gh release download` after the human says `go`, verifies the checksum, and caches the binary in `~/.cache/supercharge/brain/<version>/`. Linux binaries need glibc 2.34 or newer and no C++ runtime. ONNX Runtime 1.22 is linked statically from pyke's prebuilt libraries on all four platforms (pyke publishes none for macOS x64 after 1.22, which is why the version is pinned).
 
-Managed `github:` sources start with Brain 0.8.0. The skill's pin stays at 0.7.1 until the normal release process publishes the binaries and updates `brain.json`; merging the source does not upgrade installed copies.
+Managed `github:` sources require Brain 0.8.0 or later. Updating the skill refreshes its pin; the next approved download uses the new version's cache directory.
 
 ## External services
 

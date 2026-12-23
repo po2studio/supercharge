@@ -5,7 +5,7 @@ description: Search your documents (176 MB download on first use). Answers from 
 
 # brain
 
-Sources: project docs, `README.md`, `AGENTS.md` and `brain:` entries under `## Supercharge` in `AGENTS.md`: `path:` (absolute, `~/…`, repo-relative) or `github: owner/repo` (GitHub.com, Brain 0.8.0). On pinned 0.7.1, report `github:` as unsupported. Show config lines; never write them. Private repos use Git credentials (`gh auth setup-git` after login), not config secrets.
+Sources: project docs, `README.md`, `AGENTS.md` and `brain:` entries under `## Supercharge` in `AGENTS.md`: `path:` (absolute, `~/…`, repo-relative) or `github: owner/repo` (GitHub.com). Show config lines; never write them. Private repos use Git credentials (`gh auth setup-git` after login), not config secrets.
 
 GitHub searches reuse a cached default branch for 15 minutes. `brain index` forces refresh. Report skipped repos on sync failure; no stale hits.
 

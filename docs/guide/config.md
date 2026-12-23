@@ -8,7 +8,7 @@ docs: docs        # folder for the docs, specs and ADRs
 ci_budget: 5m     # how long CI may take
 ```
 
-One more key is optional and never written by `supercharge`: `brain:`, the outside sources Brain reads beside the project's docs. Each entry names one `path:` or `github:` (GitHub.com `owner/repo`, supported by Brain 0.8.0, not pinned 0.7.1). See [Sources](brain.md#sources).
+One more key is optional and never written by `supercharge`: `brain:`, the outside sources Brain reads beside the project's docs. Each entry names one `path:` or `github:` (GitHub.com `owner/repo`). See [Sources](brain.md#sources).
 
 ## `issues`
 
